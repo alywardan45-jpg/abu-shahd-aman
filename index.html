@@ -1,0 +1,102 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abu Shahd & Aman Smart Salon</title>
+<style>
+:root{--gold:#b8912f;--ink:#1c1a17;--cream:#faf6ef;--accent:#7a5c14}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--cream);color:var(--ink)}
+header{position:sticky;top:0;background:#111;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+header b{color:#e8c96a}select,button,input{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #ddd}
+button{background:var(--gold);color:#fff;border:0;cursor:pointer;font-weight:700}
+.hero{padding:48px 20px;text-align:center;background:linear-gradient(135deg,#171410,#3a2f18);color:#fff}
+.hero h1{font-size:clamp(28px,6vw,52px);margin:8px}.hero p{opacity:.9}
+.wrap{max-width:1150px;margin:auto;padding:24px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px #0001}
+.card img{width:100%;height:200px;object-fit:cover}.card div{padding:16px}
+.price{color:var(--accent);font-weight:800;font-size:20px}
+.shahd{position:fixed;bottom:18px;left:18px;width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;cursor:pointer;box-shadow:0 10px 30px #0004;z-index:9;background:#fff}
+@media(prefers-reduced-motion:no-preference){.shahd{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}}
+.chat{position:fixed;bottom:104px;left:18px;width:min(380px,92vw);max-height:72vh;background:#fff;border-radius:22px;box-shadow:0 20px 60px #0004;display:none;flex-direction:column;overflow:hidden;z-index:10}
+.chat.open{display:flex}.chathead{background:#111;color:#fff;padding:12px;display:flex;gap:10px;align-items:center}
+.chathead img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.msgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.msg{background:#f3ead7;padding:10px 12px;border-radius:14px;max-width:88%}.msg.me{align-self:flex-start;background:#111;color:#fff}
+.row{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}.row input{flex:1}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:20;padding:16px}.modal.open{display:grid}
+.modal>div{background:#fff;border-radius:22px;max-width:760px;width:100%;overflow:hidden}.modal img{width:100%;max-height:52vh;object-fit:cover}
+table{width:100%;background:#fff;border-radius:16px;overflow:hidden}td,th{padding:12px;text-align:right;border-bottom:1px solid #eee}
+.badge{background:#f3ead7;padding:4px 10px;border-radius:99px;font-size:13px}
+</style></head><body>
+<header><div>🦉 <b id="brand">أبو شهد وأمان</b> Smart Salon</div>
+<div><select id="trader" onchange="setTrader(this.value)"><option value="0">معرض أبو شهد وأمان</option><option value="1">معرض النور للأثاث (تاجر تجريبي)</option></select>
+<button onclick="toggleAdmin()">لوحة التحكم الرئيسية</button></div></header>
+
+<section class="hero"><img src="assets/shahd/icon.jpg" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #e8c96a" alt="شهد">
+<h1 id="heroTitle">صالونات تليق ببيتك</h1><p>شهد مساعدتك الذكية تختار معاك الصالون المناسب لذوقك ومساحتك وميزانيتك</p>
+<button onclick="openChat()">كلمي شهد 💬</button> <button onclick="document.getElementById('analyze').scrollIntoView()">حللي صورة غرفتك 📷</button></section>
+
+<main class="wrap">
+<h2>تشكيلة الصالونات <span class="badge">بيانات تجريبية للتاجر</span></h2>
+<div class="grid" id="products"></div>
+
+<section id="analyze" style="margin-top:44px;background:#fff;padding:22px;border-radius:22px">
+<h2>📷 تحليل صورة الغرفة</h2><p>ارفعي صورة غرفتك، وشهد هتحلل ألوانها وترشح صالونات تناسبها.</p>
+<input type="file" accept="image/*" id="room"><div id="analysis" style="margin-top:14px"></div></section>
+
+<section id="admin" style="display:none;margin-top:44px"><h2>👑 لوحة التحكم الرئيسية — كل التجار</h2>
+<p>دي لوحة صاحبة المنصة: كل تاجر منصته لوحده، وانتى شايفة الكل (بيانات تجريبية محلية).</p>
+<table><tr><th>التاجر</th><th>المنصة</th><th>الاشتراك</th><th>الحالة</th></tr>
+<tr><td>أبو شهد وأمان</td><td>الأساسية</td><td>—</td><td>نشط</td></tr>
+<tr><td>معرض النور للأثاث</td><td>نسخة خاصة باسمه وألوانه</td><td>شهري</td><td>تجريبي</td></tr></table></section>
+</main>
+
+<img class="shahd" id="shahdBtn" src="assets/shahd/icon.jpg" alt="شهد" onclick="openChat()">
+<div class="chat" id="chat"><div class="chathead"><img id="shahdFace" src="assets/shahd/welcome.jpg" alt="شهد"><div><b>شهد</b><div id="state" style="font-size:13px;opacity:.85">أهلًا بيكي 🌷</div></div></div>
+<div class="msgs" id="msgs"></div><div class="row"><input id="inp" placeholder="اسألي شهد: عايزة صالون بيج في حدود ٤٠ ألف" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">ابعت</button></div></div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('open')"><div id="modalBody"></div></div>
+
+<script>
+const traders=[
+{name:'أبو شهد وأمان',gold:'#b8912f',products:[
+{n:'صالون الملكة الذهبي',c:'بيج وذهبي',s:'كبير',style:'كلاسيك',p:68500,img:'assets/products/salon1.jpg',d:'كنبة ٣ مقاعد + ٢ فوتيه، قماش فاخر وهيكل خشب زان.'},
+{n:'صالون الزمرد',c:'أخضر زمردي',s:'متوسط',style:'مودرن',p:52900,img:'assets/products/salon2.jpg',d:'تصميم مودرن مريح للمساحات المتوسطة.'},
+{n:'صالون الليالي',c:'كحلي',s:'كبير',style:'كلاسيك',p:74900,img:'assets/products/salon3.jpg',d:'حضور فخم وتفاصيل ذهبية.'},
+{n:'صالون الوردة',c:'وردي',s:'صغير',style:'مودرن',p:38900,img:'assets/products/salon4.jpg',d:'خفيف وأنيق للشقق الصغيرة.'},
+{n:'صالون الرماد',c:'رمادي',s:'متوسط',style:'مودرن',p:46500,img:'assets/products/salon5.jpg',d:'عملي وسهل التنسيق.'},
+{n:'صالون العنابي الملكي',c:'عنابي',s:'كبير',style:'كلاسيك',p:79900,img:'assets/products/salon6.jpg',d:'قطعة مركزية فاخرة.'}]},
+{name:'معرض النور للأثاث',gold:'#2563eb',products:[
+{n:'صالون النور الأزرق',c:'كحلي',s:'متوسط',style:'مودرن',p:44900,img:'assets/products/salon3.jpg',d:'تشكيلة معرض النور الخاصة.'},
+{n:'صالون النور البيج',c:'بيج وذهبي',s:'صغير',style:'كلاسيك',p:35900,img:'assets/products/salon1.jpg',d:'مناسب للمساحات الصغيرة.'},
+{n:'صالون النور الرمادي',c:'رمادي',s:'كبير',style:'مودرن',p:58900,img:'assets/products/salon5.jpg',d:'راحة عائلية واسعة.'}]}];
+let T=0;
+const fmt=n=>n.toLocaleString('ar-EG')+' جنيه';
+function render(){document.getElementById('brand').textContent=traders[T].name;
+document.documentElement.style.setProperty('--gold',traders[T].gold);
+document.getElementById('products').innerHTML=traders[T].products.map((p,i)=>`<article class="card"><img src="${p.img}" alt="${p.n}" onerror="this.src='assets/shahd/half.jpg'"><div><h3>${p.n}</h3><p>${p.c} · ${p.s} · ${p.style}</p><p class="price">${fmt(p.p)}</p><button onclick="detail(${i})">شوفي التفاصيل</button></div></article>`).join('')}
+function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد، أساعدك تختاري صالونك؟','welcome')}
+function detail(i){const p=traders[T].products[i];const m=document.getElementById('modal');
+document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p class="price">${fmt(p.p)}</p><a href="https://wa.me/?text=${encodeURIComponent('عايزة أطلب '+p.n+' من '+traders[T].name)}" target="_blank"><button>اطلبي واتساب 💬</button></a> <button onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
+function toggleAdmin(){const a=document.getElementById('admin');a.style.display=a.style.display==='none'?'block':'none';a.scrollIntoView()}
+function setState(s,label){document.getElementById('shahdFace').src='assets/shahd/'+s+'.jpg';document.getElementById('state').textContent=label}
+function openChat(){document.getElementById('chat').classList.add('open');if(!document.getElementById('msgs').children.length)say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد. قوليلي ذوقك وميزانيتك ومساحة غرفتك، وأرشحلك الأنسب.','welcome')}
+function say(t,s='speaking'){setState(s,s==='welcome'?'أهلًا بيكي 🌷':'شهد بتتكلم…');const d=document.createElement('div');d.className='msg';d.textContent=t;document.getElementById('msgs').append(d);d.scrollIntoView()}
+function send(){const inp=document.getElementById('inp');const q=inp.value.trim();if(!q)return;inp.value='';
+const d=document.createElement('div');d.className='msg me';d.textContent=q;document.getElementById('msgs').append(d);setState('thinking','شهد بتفكر…');
+setTimeout(()=>{let list=[...traders[T].products];
+const num=q.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/(\d+)\s*(ألف|الف)?/);
+if(num){let b=+num[1];if(num[2]||b<1000)b*=1000;list=list.filter(p=>p.p<=b)}
+for(const c of['بيج','ذهبي','أخضر','زمردي','كحلي','وردي','رمادي','عنابي'])if(q.includes(c))list=list.filter(p=>p.c.includes(c));
+for(const s of['صغير','متوسط','كبير'])if(q.includes(s))list=list.filter(p=>p.s===s);
+for(const s of['كلاسيك','مودرن'])if(q.includes(s))list=list.filter(p=>p.style===s);
+if(!list.length)say('ملقيتش مطابق بالظبط، جرّبي تزودي الميزانية أو تغيري اللون، وأنا معاكي 🌷','error');
+else say('رشحتلك: '+list.slice(0,3).map(p=>p.n+' ('+fmt(p.p)+')').join('، ')+'. دوسي على أي صالون في التشكيلة للتفاصيل والطلب واتساب.','success')},650)}
+document.getElementById('room').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;openChat();setState('analyzing','شهد بتحلل صورة غرفتك…');
+const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=40;const x=cv.getContext('2d');x.drawImage(img,0,0,40,40);
+const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;
+const warm=r>b+18, bright=(r+g+b)/3>150;
+const rec=traders[T].products.filter(p=>warm?p.c.match(/بيج|ذهبي|وردي|عنابي/):p.c.match(/كحلي|رمادي|أخضر/)).slice(0,3);
+document.getElementById('analysis').innerHTML=`<p>غرفتك ألوانها ${warm?'دافية':'باردة'} وإضاءتها ${bright?'مشرقة':'هادية'}. ترشيح شهد:</p>`+rec.map(p=>`<p>🛋️ <b>${p.n}</b> — ${fmt(p.p)}</p>`).join('');
+say('حللت صورة غرفتك 📷 ألوانها '+(warm?'دافية':'باردة')+'، ورشحتلك '+(rec.map(p=>p.n).join('، ')||'تشكيلتنا')+'.','success')};
+img.src=URL.createObjectURL(f)});
+render();
+</script></body></html>
