@@ -1,0 +1,28 @@
+name: Unzip site
+on:
+  push:
+    paths:
+      - 'Abu_Shahd_Aman_Publish.zip'
+      - '.github/workflows/unzip.yml'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files
+        run: |
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -o Abu_Shahd_Aman_Publish.zip -d /tmp/site
+          SRC=/tmp/site
+          if [ ! -f "$SRC/index.html" ]; then SRC=$(dirname "$(find /tmp/site -name index.html | head -n 1)"); fi
+          echo "Source: $SRC"
+          ls -la "$SRC"
+          cp -a "$SRC"/. .
+          rm -f Abu_Shahd_Aman_Publish.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish site files" || echo "No changes"
+          git push
