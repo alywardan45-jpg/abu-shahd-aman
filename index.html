@@ -1,102 +1,309 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Abu Shahd & Aman Smart Salon</title>
+<title>Abu Shahd & Aman Smart Salon — استوديو تصميم صالونك</title>
 <style>
 :root{--gold:#b8912f;--ink:#1c1a17;--cream:#faf6ef;--accent:#7a5c14}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--cream);color:var(--ink)}
-header{position:sticky;top:0;background:#111;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-header b{color:#e8c96a}select,button,input{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #ddd}
-button{background:var(--gold);color:#fff;border:0;cursor:pointer;font-weight:700}
-.hero{padding:48px 20px;text-align:center;background:linear-gradient(135deg,#171410,#3a2f18);color:#fff}
-.hero h1{font-size:clamp(28px,6vw,52px);margin:8px}.hero p{opacity:.9}
+header{position:sticky;top:0;background:#111;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;z-index:5;flex-wrap:wrap;gap:8px}
+header b{color:#e8c96a}select,button,input,textarea{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #ddd}
+button{background:var(--gold);color:#fff;border:0;cursor:pointer;font-weight:700;margin:2px}
+button.ghost{background:#fff;color:var(--ink);border:1px solid #ccc}
+.hero{padding:44px 20px;text-align:center;background:linear-gradient(135deg,#171410,#3a2f18);color:#fff}
+.hero h1{font-size:clamp(28px,6vw,52px);margin:8px}
 .wrap{max-width:1150px;margin:auto;padding:24px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px #0001}
 .card img{width:100%;height:200px;object-fit:cover}.card div{padding:16px}
-.price{color:var(--accent);font-weight:800;font-size:20px}
+.panel{background:#fff;padding:22px;border-radius:22px;margin-top:44px;box-shadow:0 8px 30px #0001}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+canvas.stage{width:100%;max-width:760px;border:2px solid #e5d9bd;border-radius:16px;background:#fff8ec;touch-action:none}
+#gl{width:100%;height:460px;border-radius:16px;overflow:hidden;background:#efe7d8}
+.swatch{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px #0003;cursor:pointer;padding:0}
 .shahd{position:fixed;bottom:18px;left:18px;width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;cursor:pointer;box-shadow:0 10px 30px #0004;z-index:9;background:#fff}
 @media(prefers-reduced-motion:no-preference){.shahd{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}}
-.chat{position:fixed;bottom:104px;left:18px;width:min(380px,92vw);max-height:72vh;background:#fff;border-radius:22px;box-shadow:0 20px 60px #0004;display:none;flex-direction:column;overflow:hidden;z-index:10}
+.chat{position:fixed;bottom:104px;left:18px;width:min(390px,92vw);max-height:74vh;background:#fff;border-radius:22px;box-shadow:0 20px 60px #0004;display:none;flex-direction:column;overflow:hidden;z-index:10}
 .chat.open{display:flex}.chathead{background:#111;color:#fff;padding:12px;display:flex;gap:10px;align-items:center}
 .chathead img{width:52px;height:52px;border-radius:50%;object-fit:cover}
-.msgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.msgs{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:200px}
 .msg{background:#f3ead7;padding:10px 12px;border-radius:14px;max-width:88%}.msg.me{align-self:flex-start;background:#111;color:#fff}
 .row{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}.row input{flex:1}
 .modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:20;padding:16px}.modal.open{display:grid}
-.modal>div{background:#fff;border-radius:22px;max-width:760px;width:100%;overflow:hidden}.modal img{width:100%;max-height:52vh;object-fit:cover}
+.modal>div{background:#fff;border-radius:22px;max-width:760px;width:100%;overflow:hidden;max-height:92vh;overflow-y:auto}.modal img{width:100%;max-height:50vh;object-fit:cover}
 table{width:100%;background:#fff;border-radius:16px;overflow:hidden}td,th{padding:12px;text-align:right;border-bottom:1px solid #eee}
 .badge{background:#f3ead7;padding:4px 10px;border-radius:99px;font-size:13px}
-</style></head><body>
-<header><div>🦉 <b id="brand">أبو شهد وأمان</b> Smart Salon</div>
+.note{background:#fff8e6;border:1px solid #ecd9a0;padding:12px;border-radius:14px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><div><b id="brand">أبو شهد وأمان</b> Smart Salon</div>
 <div><select id="trader" onchange="setTrader(this.value)"><option value="0">معرض أبو شهد وأمان</option><option value="1">معرض النور للأثاث (تاجر تجريبي)</option></select>
+<button onclick="document.getElementById('studio').scrollIntoView()">استوديو التصميم 🎨</button>
 <button onclick="toggleAdmin()">لوحة التحكم الرئيسية</button></div></header>
 
 <section class="hero"><img src="assets/shahd/icon.jpg" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #e8c96a" alt="شهد">
-<h1 id="heroTitle">صالونات تليق ببيتك</h1><p>شهد مساعدتك الذكية تختار معاك الصالون المناسب لذوقك ومساحتك وميزانيتك</p>
-<button onclick="openChat()">كلمي شهد 💬</button> <button onclick="document.getElementById('analyze').scrollIntoView()">حللي صورة غرفتك 📷</button></section>
+<h1>صالونات تليق ببيتك</h1><p>اختاري تصميمًا جاهزًا، أو صممي صالونك بنفسك في الاستوديو، وشهد معاكي خطوة بخطوة.</p>
+<button onclick="openChat()">كلمي شهد 💬</button> <button onclick="document.getElementById('studio').scrollIntoView()">صممي صالونك 🎨</button></section>
 
 <main class="wrap">
-<h2>تشكيلة الصالونات <span class="badge">بيانات تجريبية للتاجر</span></h2>
+<h2>تشكيلة الصالونات <span class="badge">للاستفسار وعروض الأسعار تواصلي مع المعرض</span></h2>
 <div class="grid" id="products"></div>
 
-<section id="analyze" style="margin-top:44px;background:#fff;padding:22px;border-radius:22px">
+<section class="panel" id="studio">
+<h2>🎨 استوديو تصميم صالونك — Design Your Dream Sofa</h2>
+<p>صممي بنفسك 2D أو 3D، أو ارفعي صورة صالون عجبك وشهد تحوله لتصور ثلاثي الأبعاد تقدري تعدليه. كلمي شهد أثناء التصميم: «غيري اللون لبيج»، «زودي مقعد»، «الخشب أغمق»، «وريني من الجانب».</p>
+<div class="tabs">
+<button onclick="showTab('d2')">✏️ تصميم 2D</button>
+<button onclick="showTab('d3')">🧊 تصميم 3D</button>
+<button onclick="showTab('img')">📷 صورة إلى تصميم 3D</button>
+</div>
+
+<div id="tab-d2">
+<div class="controls">
+<button onclick="addPiece('sofa')">+ كنبة</button><button onclick="addPiece('chair')">+ كرسي</button><button onclick="addPiece('table')">+ ترابيزة</button>
+<button class="ghost" onclick="removePiece()">احذفي المحدد</button>
+<label>عرض الغرفة (م) <input id="roomW" type="number" value="5" min="2" max="12" style="width:70px" onchange="draw2d()"></label>
+<label>طول الغرفة (م) <input id="roomL" type="number" value="4" min="2" max="12" style="width:70px" onchange="draw2d()"></label>
+</div>
+<div class="controls" id="swatches"></div>
+<canvas class="stage" id="c2d" width="760" height="520"></canvas>
+<p class="note">اسحبي أي قطعة لتحريكها داخل الغرفة. دوسي عليها لتحديدها ثم اختاري لون القماش.</p>
+<div class="controls"><button onclick="saveDesign()">💾 احفظي التصميم</button><button onclick="download2d()">⬇️ حمّلي صورة التصميم</button></div>
+</div>
+
+<div id="tab-d3" style="display:none">
+<div id="gl"></div>
+<div class="controls">
+<button onclick="setSeats(design.seats+1)">+ مقعد</button><button onclick="setSeats(design.seats-1)">− مقعد</button>
+<select id="fabric" onchange="setFabric(this.value)"><option value="velvet">قماش: قطيفة</option><option value="linen">قماش: كتان</option><option value="leather">قماش: جلد</option></select>
+<label>لون الخشب <input type="color" id="wood" value="#7a4a21" onchange="setWood(this.value)"></label>
+<button class="ghost" onclick="cameraView('front')">من الأمام</button><button class="ghost" onclick="cameraView('side')">من الجانب</button><button class="ghost" onclick="cameraView('back')">من الخلف</button>
+<button class="ghost" onclick="toggleRoom()">🏠 غرفة افتراضية</button>
+</div>
+<div class="controls" id="swatches3"></div>
+<div class="controls"><button onclick="saveDesign()">💾 احفظي التصميم</button><button onclick="download3d()">⬇️ صدّري صورة 3D</button></div>
+<p class="note">اسحبي للتدوير 360°، وعجلة الماوس أو القرص للتقريب والإبعاد.</p>
+</div>
+
+<div id="tab-img" style="display:none">
+<p>ارفعي صورة صالون عجبك، وهنحلل ألوانه الحقيقية ونبني تصور 3D قريب منه تقدري تعدليه.</p>
+<input type="file" accept="image/*" id="salonPhoto">
+<div class="controls"><label>عرض الصالون التقريبي (م) <input id="measW" type="number" step="0.1" placeholder="مثال 2.4" style="width:100px"></label>
+<label>عدد المقاعد <input id="measS" type="number" min="1" max="7" placeholder="3" style="width:80px"></label></div>
+<div id="imgResult" style="margin-top:12px"></div>
+<p class="note">التصميم الناتج تصور مبدئي يحتاج مراجعة فنية من المعرض قبل اعتماده للتصنيع. لو الصورة مش واضحة هنطلب منك قياسات أو صور إضافية.</p>
+</div>
+
+<hr>
+<h3>📩 إرسال تصميمي إلى أبو شهد وأمان</h3>
+<div class="controls">
+<input id="custName" placeholder="اسمك"><input id="custPhone" placeholder="رقم التواصل">
+<input id="custNotes" placeholder="ملاحظاتك (اختياري)" style="flex:1;min-width:180px">
+<button onclick="sendDesign()">إرسال تصميمي إلى أبو شهد وأمان</button>
+</div>
+<div id="sendResult"></div>
+</section>
+
+<section class="panel" id="analyze">
 <h2>📷 تحليل صورة الغرفة</h2><p>ارفعي صورة غرفتك، وشهد هتحلل ألوانها وترشح صالونات تناسبها.</p>
 <input type="file" accept="image/*" id="room"><div id="analysis" style="margin-top:14px"></div></section>
 
-<section id="admin" style="display:none;margin-top:44px"><h2>👑 لوحة التحكم الرئيسية — كل التجار</h2>
-<p>دي لوحة صاحبة المنصة: كل تاجر منصته لوحده، وانتى شايفة الكل (بيانات تجريبية محلية).</p>
-<table><tr><th>التاجر</th><th>المنصة</th><th>الاشتراك</th><th>الحالة</th></tr>
-<tr><td>أبو شهد وأمان</td><td>الأساسية</td><td>—</td><td>نشط</td></tr>
-<tr><td>معرض النور للأثاث</td><td>نسخة خاصة باسمه وألوانه</td><td>شهري</td><td>تجريبي</td></tr></table></section>
+<section id="admin" style="display:none" class="panel"><h2>👑 لوحة التحكم الرئيسية — كل التجار</h2>
+<p>كل تاجر منصته لوحده، وانتى شايفة الكل (بيانات تجريبية محلية).</p>
+<table><tr><th>التاجر</th><th>المنصة</th><th>الحالة</th></tr>
+<tr><td>أبو شهد وأمان</td><td>الأساسية</td><td>نشط</td></tr>
+<tr><td>معرض النور للأثاث</td><td>نسخة خاصة باسمه وألوانه</td><td>تجريبي</td></tr></table>
+<h3>إعدادات الأسعار والعملة</h3>
+<p class="note"><label><input type="checkbox" disabled> تفعيل عرض الأسعار</label> — معطّل تمامًا حاليًا. يتفعل فقط بعد إدخال الدولة والعملة الرسمية وبيانات الأسعار المعتمدة من الإدارة.</p>
+<h3>طلبات التصميم الواردة</h3><div id="requests"><p>لا توجد طلبات بعد.</p></div>
+<p class="note">ملحوظة تقنية للإدارة: تحويل الصور إلى نماذج 3D فوتوغرامترية كاملة يحتاج خدمة خارجية مثل Meshy أو Tripo API (مفتاح مدفوع) — غير مربوطة حاليًا، والمتاح الآن تحليل ألوان حقيقي + بناء تصور 3D قابل للتعديل.</p>
+</section>
 </main>
 
 <img class="shahd" id="shahdBtn" src="assets/shahd/icon.jpg" alt="شهد" onclick="openChat()">
 <div class="chat" id="chat"><div class="chathead"><img id="shahdFace" src="assets/shahd/welcome.jpg" alt="شهد"><div><b>شهد</b><div id="state" style="font-size:13px;opacity:.85">أهلًا بيكي 🌷</div></div></div>
-<div class="msgs" id="msgs"></div><div class="row"><input id="inp" placeholder="اسألي شهد: عايزة صالون بيج في حدود ٤٠ ألف" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">ابعت</button></div></div>
-
+<div class="msgs" id="msgs"></div><div class="row"><input id="inp" placeholder="اسألي شهد أو اطلبي تعديل تصميمك" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">ابعت</button></div></div>
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('open')"><div id="modalBody"></div></div>
 
 <script>
 const traders=[
 {name:'أبو شهد وأمان',gold:'#b8912f',products:[
-{n:'صالون الملكة الذهبي',c:'بيج وذهبي',s:'كبير',style:'كلاسيك',p:68500,img:'assets/products/salon1.jpg',d:'كنبة ٣ مقاعد + ٢ فوتيه، قماش فاخر وهيكل خشب زان.'},
-{n:'صالون الزمرد',c:'أخضر زمردي',s:'متوسط',style:'مودرن',p:52900,img:'assets/products/salon2.jpg',d:'تصميم مودرن مريح للمساحات المتوسطة.'},
-{n:'صالون الليالي',c:'كحلي',s:'كبير',style:'كلاسيك',p:74900,img:'assets/products/salon3.jpg',d:'حضور فخم وتفاصيل ذهبية.'},
-{n:'صالون الوردة',c:'وردي',s:'صغير',style:'مودرن',p:38900,img:'assets/products/salon4.jpg',d:'خفيف وأنيق للشقق الصغيرة.'},
-{n:'صالون الرماد',c:'رمادي',s:'متوسط',style:'مودرن',p:46500,img:'assets/products/salon5.jpg',d:'عملي وسهل التنسيق.'},
-{n:'صالون العنابي الملكي',c:'عنابي',s:'كبير',style:'كلاسيك',p:79900,img:'assets/products/salon6.jpg',d:'قطعة مركزية فاخرة.'}]},
+{n:'صالون الملكة الذهبي',c:'بيج وذهبي',s:'كبير',style:'كلاسيك',img:'assets/products/salon1.jpg',d:'كنبة ٣ مقاعد + ٢ فوتيه، قماش فاخر وهيكل خشب زان.'},
+{n:'صالون الزمرد',c:'أخضر زمردي',s:'متوسط',style:'مودرن',img:'assets/products/salon2.jpg',d:'تصميم مودرن مريح للمساحات المتوسطة.'},
+{n:'صالون الليالي',c:'كحلي',s:'كبير',style:'كلاسيك',img:'assets/products/salon3.jpg',d:'حضور فخم وتفاصيل ذهبية.'},
+{n:'صالون الوردة',c:'وردي',s:'صغير',style:'مودرن',img:'assets/products/salon4.jpg',d:'خفيف وأنيق للشقق الصغيرة.'},
+{n:'صالون الرماد',c:'رمادي',s:'متوسط',style:'مودرن',img:'assets/products/salon5.jpg',d:'عملي وسهل التنسيق.'},
+{n:'صالون العنابي الملكي',c:'عنابي',s:'كبير',style:'كلاسيك',img:'assets/products/salon6.jpg',d:'قطعة مركزية فاخرة.'}]},
 {name:'معرض النور للأثاث',gold:'#2563eb',products:[
-{n:'صالون النور الأزرق',c:'كحلي',s:'متوسط',style:'مودرن',p:44900,img:'assets/products/salon3.jpg',d:'تشكيلة معرض النور الخاصة.'},
-{n:'صالون النور البيج',c:'بيج وذهبي',s:'صغير',style:'كلاسيك',p:35900,img:'assets/products/salon1.jpg',d:'مناسب للمساحات الصغيرة.'},
-{n:'صالون النور الرمادي',c:'رمادي',s:'كبير',style:'مودرن',p:58900,img:'assets/products/salon5.jpg',d:'راحة عائلية واسعة.'}]}];
+{n:'صالون النور الأزرق',c:'كحلي',s:'متوسط',style:'مودرن',img:'assets/products/salon3.jpg',d:'تشكيلة معرض النور الخاصة.'},
+{n:'صالون النور البيج',c:'بيج وذهبي',s:'صغير',style:'كلاسيك',img:'assets/products/salon1.jpg',d:'مناسب للمساحات الصغيرة.'},
+{n:'صالون النور الرمادي',c:'رمادي',s:'كبير',style:'مودرن',img:'assets/products/salon5.jpg',d:'راحة عائلية واسعة.'}]}];
 let T=0;
-const fmt=n=>n.toLocaleString('ar-EG')+' جنيه';
 function render(){document.getElementById('brand').textContent=traders[T].name;
 document.documentElement.style.setProperty('--gold',traders[T].gold);
-document.getElementById('products').innerHTML=traders[T].products.map((p,i)=>`<article class="card"><img src="${p.img}" alt="${p.n}" onerror="this.src='assets/shahd/half.jpg'"><div><h3>${p.n}</h3><p>${p.c} · ${p.s} · ${p.style}</p><p class="price">${fmt(p.p)}</p><button onclick="detail(${i})">شوفي التفاصيل</button></div></article>`).join('')}
-function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد، أساعدك تختاري صالونك؟','welcome')}
+document.getElementById('products').innerHTML=traders[T].products.map((p,i)=>`<article class="card"><img src="${p.img}" alt="${p.n}" onerror="this.src='assets/shahd/half.jpg'"><div><h3>${p.n}</h3><p>${p.c} · ${p.s} · ${p.style}</p>
+<button onclick="detail(${i})">استفسري عن التصميم</button><button class="ghost" onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button>
+<button class="ghost" onclick="customize('${p.n}')">خصصي تصميمك</button></div></article>`).join('')}
+function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد، أساعدك تختاري أو تصممي صالونك؟','welcome')}
 function detail(i){const p=traders[T].products[i];const m=document.getElementById('modal');
-document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p class="price">${fmt(p.p)}</p><a href="https://wa.me/?text=${encodeURIComponent('عايزة أطلب '+p.n+' من '+traders[T].name)}" target="_blank"><button>اطلبي واتساب 💬</button></a> <button onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
-function toggleAdmin(){const a=document.getElementById('admin');a.style.display=a.style.display==='none'?'block':'none';a.scrollIntoView()}
+document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p>${p.c} · ${p.s} · ${p.style}</p>
+<button onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button>
+<a href="https://wa.me/?text=${encodeURIComponent('عايزة أستفسر عن '+p.n+' من '+traders[T].name)}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
+<button class="ghost" onclick="customize('${p.n}')">خصصي تصميمك 🎨</button>
+<button class="ghost" onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
+function quoteReq(n){openChat();say('طلب عرض السعر لـ«'+n+'» وصل 🌷 المعرض هيتواصل معاكي بالسعر الرسمي. سيبي اسمك ورقمك في قسم إرسال التصميم أو كلمينا واتساب.','success');document.getElementById('modal').classList.remove('open')}
+function customize(n){document.getElementById('modal').classList.remove('open');document.getElementById('studio').scrollIntoView();openChat();say('يلا نخصص «'+n+'» على ذوقك 🎨 غيّري اللون وعدد المقاعد من الاستوديو، أو قوليلي وأنا أعدّل.','welcome')}
+function toggleAdmin(){const a=document.getElementById('admin');a.style.display=a.style.display==='none'?'block':'none';renderRequests();a.scrollIntoView()}
 function setState(s,label){document.getElementById('shahdFace').src='assets/shahd/'+s+'.jpg';document.getElementById('state').textContent=label}
-function openChat(){document.getElementById('chat').classList.add('open');if(!document.getElementById('msgs').children.length)say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد. قوليلي ذوقك وميزانيتك ومساحة غرفتك، وأرشحلك الأنسب.','welcome')}
+function openChat(){document.getElementById('chat').classList.add('open');if(!document.getElementById('msgs').children.length)say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد. اختاري صالون، أو صمميه بنفسك وقوليلي أعدّل إيه.','welcome')}
 function say(t,s='speaking'){setState(s,s==='welcome'?'أهلًا بيكي 🌷':'شهد بتتكلم…');const d=document.createElement('div');d.className='msg';d.textContent=t;document.getElementById('msgs').append(d);d.scrollIntoView()}
+const COLORS={'بيج':'#d9c3a3','ذهبي':'#c9a227','أخضر':'#1f6f4a','زمردي':'#0f7a5c','كحلي':'#1e3a5f','وردي':'#e3a7b8','رمادي':'#8a8f98','عنابي':'#6e1423','أبيض':'#f5f1e8','أسود':'#222222','بني':'#7a4a21','أزرق':'#2f5fb3','أحمر':'#a31f34'};
 function send(){const inp=document.getElementById('inp');const q=inp.value.trim();if(!q)return;inp.value='';
 const d=document.createElement('div');d.className='msg me';d.textContent=q;document.getElementById('msgs').append(d);setState('thinking','شهد بتفكر…');
-setTimeout(()=>{let list=[...traders[T].products];
-const num=q.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/(\d+)\s*(ألف|الف)?/);
-if(num){let b=+num[1];if(num[2]||b<1000)b*=1000;list=list.filter(p=>p.p<=b)}
+setTimeout(()=>{ // design commands first
+if(/سعر|بكام|تكلفة|ثمن/.test(q)){say('الأسعار الرسمية بيحددها المعرض نفسه 🌷 دوسي «اطلبي عرض سعر» على التصميم اللي عجبك، وهنرد عليكي بالسعر الرسمي.','success');return}
+for(const c in COLORS)if(q.includes(c)&&(q.includes('لون')||q.includes('غير')||q.includes('خلي')||q.includes('قماش'))){setDesignColor(COLORS[c]);say('غيّرت لون القماش لـ'+c+' 🎨 شوفيه في الاستوديو.','success');document.getElementById('studio').scrollIntoView();return}
+if(q.includes('خشب')&&(q.includes('أغمق')||q.includes('اغمق')||q.includes('غامق'))){setWood('#4a2c12');document.getElementById('wood').value='#4a2c12';say('خليت الخشب أغمق 🌰','success');return}
+if(q.includes('خشب')&&(q.includes('أفتح')||q.includes('افتح'))){setWood('#b07a3f');document.getElementById('wood').value='#b07a3f';say('خليت الخشب أفتح ✨','success');return}
+if(/زود|زوّد|ضيف/.test(q)&&/مقعد|كرسي|قعدة/.test(q)){setSeats(design.seats+1);say('زودت مقعد، بقوا '+design.seats+' 🛋️','success');showTab('d3');return}
+if(/نقص|قلل|شيل/.test(q)&&/مقعد/.test(q)){setSeats(design.seats-1);say('قللت مقعد، بقوا '+design.seats+' 🛋️','success');showTab('d3');return}
+if(q.includes('مودرن')){setStyle('modern');say('خليته مودرن: ظهر أقصر ومساند أنعم ✨','success');showTab('d3');return}
+if(q.includes('كلاسيك')){setStyle('classic');say('خليته كلاسيك: ظهر أعلى ومساند أعرض 👑','success');showTab('d3');return}
+if(q.includes('جانب')||q.includes('جنب')){showTab('d3');cameraView('side');say('دي من الجانب 👀','success');return}
+if(q.includes('غرفة')||q.includes('اوضة')||q.includes('أوضة')){showTab('d3');if(!roomOn)toggleRoom();say('ده شكله داخل غرفة استقبال 🏠','success');return}
+if(q.includes('صورة')&&(q.includes('3')||q.includes('حوّل')||q.includes('حول'))){showTab('img');document.getElementById('studio').scrollIntoView();say('ارفعي الصورة هنا 📷 وأنا أحلل ألوانها وأبني تصور 3D.','welcome');return}
+if(q.includes('صغير')||q.includes('مساحة')){setSeats(2);say('للمساحة الصغيرة خليته مقعدين، وتقدري تزودي بعدين 🌷','success');showTab('d3');return}
+let list=[...traders[T].products];
 for(const c of['بيج','ذهبي','أخضر','زمردي','كحلي','وردي','رمادي','عنابي'])if(q.includes(c))list=list.filter(p=>p.c.includes(c));
 for(const s of['صغير','متوسط','كبير'])if(q.includes(s))list=list.filter(p=>p.s===s);
 for(const s of['كلاسيك','مودرن'])if(q.includes(s))list=list.filter(p=>p.style===s);
-if(!list.length)say('ملقيتش مطابق بالظبط، جرّبي تزودي الميزانية أو تغيري اللون، وأنا معاكي 🌷','error');
-else say('رشحتلك: '+list.slice(0,3).map(p=>p.n+' ('+fmt(p.p)+')').join('، ')+'. دوسي على أي صالون في التشكيلة للتفاصيل والطلب واتساب.','success')},650)}
+if(!list.length)say('ملقيتش مطابق بالظبط، جرّبي لون أو ستايل تاني، أو صمميه بنفسك في الاستوديو 🎨','error');
+else say('رشحتلك: '+list.slice(0,3).map(p=>p.n).join('، ')+'. دوسي «استفسري عن التصميم» أو «اطلبي عرض سعر».','success')},600)}
+
+/* ---------- Design state ---------- */
+const design={color:'#d9c3a3',seats:3,wood:'#7a4a21',fabric:'velvet',style:'classic'};
+function showTab(t){for(const k of['d2','d3','img'])document.getElementById('tab-'+k).style.display=k===t?'block':'none';if(t==='d3')init3d()}
+function setDesignColor(hex){design.color=hex;draw2d();apply3d()}
+function saveDesign(){localStorage.setItem('shahd-design',JSON.stringify({design,pieces}));say('حفظت تصميمك 💾 تقدري ترجعيله أي وقت.','success')}
+function sendDesign(){const name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),notes=document.getElementById('custNotes').value.trim();
+if(!name||!phone){alert('اكتبي اسمك ورقم التواصل عشان المعرض يرد عليكي 🌷');return}
+const req={name,phone,notes,color:design.color,seats:design.seats,wood:design.wood,fabric:design.fabric,style:design.style,pieces:pieces.length,at:new Date().toLocaleString('ar-EG')};
+const all=JSON.parse(localStorage.getItem('shahd-requests')||'[]');all.push(req);localStorage.setItem('shahd-requests',JSON.stringify(all));
+const txt=`طلب تصميم صالون من ${name}\nرقم التواصل: ${phone}\nعدد المقاعد: ${design.seats}\nلون القماش: ${design.color}\nالخامة: ${design.fabric}\nلون الخشب: ${design.wood}\nالستايل: ${design.style}\nملاحظات: ${notes||'—'}\nأطلب عرض سعر رسمي من أبو شهد وأمان.`;
+document.getElementById('sendResult').innerHTML=`<p class="note">وصل طلبك للمعرض ✅ <a target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">ابعتبه واتساب كمان 💬</a> وحمّلي صورة تصميمك من أزرار التصدير.</p>`;
+say('وصل تصميمك لأبو شهد وأمان ✅ هنراجعه ونرد عليكي بعرض السعر الرسمي.','success');renderRequests()}
+function renderRequests(){const all=JSON.parse(localStorage.getItem('shahd-requests')||'[]');const el=document.getElementById('requests');if(!el)return;
+el.innerHTML=all.length?all.map(r=>`<p>🛋️ <b>${r.name}</b> (${r.phone}) — ${r.seats} مقاعد، ${r.style}، ${r.fabric}، لون ${r.color} — ${r.at}${r.notes?' — '+r.notes:''}</p>`).join(''):'<p>لا توجد طلبات بعد.</p>'}
+
+/* ---------- 2D editor ---------- */
+let pieces=[{t:'sofa',x:190,y:90,w:300,h:110,c:design.color},{t:'chair',x:90,y:260,w:110,h:110,c:'#c9a227'},{t:'chair',x:540,y:260,w:110,h:110,c:'#c9a227'},{t:'table',x:300,y:270,w:160,h:80,c:'#7a4a21'}];
+let sel=0,drag=null;
+const c2=document.getElementById('c2d'),x2=c2.getContext('2d');
+function draw2d(){const W=+document.getElementById('roomW').value||5,L=+document.getElementById('roomL').value||4;
+x2.clearRect(0,0,760,520);x2.fillStyle='#fff8ec';x2.fillRect(0,0,760,520);
+x2.strokeStyle='#e5d9bd';for(let i=0;i<=W;i++){x2.beginPath();x2.moveTo(i*760/W,0);x2.lineTo(i*760/W,520);x2.stroke()}
+for(let i=0;i<=L;i++){x2.beginPath();x2.moveTo(0,i*520/L);x2.lineTo(760,i*520/L);x2.stroke()}
+x2.fillStyle='#7a5c14';x2.font='bold 16px system-ui';x2.fillText('غرفة '+W+' × '+L+' م',16,26);
+pieces.forEach((p,i)=>{x2.fillStyle=p.c;x2.strokeStyle=i===sel?'#111':'#0006';x2.lineWidth=i===sel?4:2;
+x2.beginPath();x2.roundRect(p.x,p.y,p.w,p.h,18);x2.fill();x2.stroke();
+if(p.t!=='table'){x2.fillStyle='#0003';x2.fillRect(p.x+8,p.y+8,p.w-16,26);
+const n=p.t==='sofa'?3:1;for(let k=1;k<n;k++){x2.beginPath();x2.moveTo(p.x+p.w*k/n,p.y+40);x2.lineTo(p.x+p.w*k/n,p.y+p.h-8);x2.stroke()}}
+x2.fillStyle='#111';x2.font='bold 15px system-ui';x2.fillText(p.t==='sofa'?'كنبة':p.t==='chair'?'كرسي':'ترابيزة',p.x+12,p.y+p.h-12)})}
+function addPiece(t){pieces.push({t,x:280,y:200,w:t==='sofa'?280:t==='chair'?110:160,h:t==='table'?80:110,c:t==='table'?'#7a4a21':design.color});sel=pieces.length-1;draw2d()}
+function removePiece(){if(pieces.length>1){pieces.splice(sel,1);sel=0;draw2d()}}
+function pos(e){const r=c2.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*760/r.width,y:(t.clientY-r.top)*520/r.height}}
+c2.addEventListener('pointerdown',e=>{const p=pos(e);for(let i=pieces.length-1;i>=0;i--){const q=pieces[i];if(p.x>q.x&&p.x<q.x+q.w&&p.y>q.y&&p.y<q.y+q.h){sel=i;drag={dx:p.x-q.x,dy:p.y-q.y};draw2d();return}}});
+c2.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);const q=pieces[sel];q.x=Math.max(0,Math.min(760-q.w,p.x-drag.dx));q.y=Math.max(0,Math.min(520-q.h,p.y-drag.dy));draw2d()});
+addEventListener('pointerup',()=>drag=null);
+function download2d(){const a=document.createElement('a');a.download='bobby-salon-design-2d.png';a.href=c2.toDataURL('image/png');a.click()}
+
+/* swatches */
+const swHTML=Object.entries(COLORS).map(([n,hex])=>`<button class="swatch" title="${n}" style="background:${hex}" onclick="pickColor('${hex}')"></button>`).join('');
+document.getElementById('swatches').innerHTML='<span>لون القماش:</span>'+swHTML;
+document.getElementById('swatches3').innerHTML='<span>لون القماش:</span>'+swHTML;
+function pickColor(hex){setDesignColor(hex);if(pieces[sel]&&pieces[sel].t!=='table'){pieces[sel].c=hex;draw2d()}}
+
+/* ---------- 3D editor (Three.js) ---------- */
+let THREE=null,scene,camera,renderer,controls,sofaGroup,roomGroup,roomOn=false,fabricMat,woodMat,inited=false;
+async function init3d(){if(inited)return;inited=true;
+THREE=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const el=document.getElementById('gl');
+renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(el.clientWidth,460);renderer.shadowMap.enabled=true;el.appendChild(renderer.domElement);
+scene=new THREE.Scene();scene.background=new THREE.Color('#efe7d8');
+camera=new THREE.PerspectiveCamera(45,el.clientWidth/460,.1,100);camera.position.set(3.4,2.2,4.6);
+controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;
+scene.add(new THREE.AmbientLight(0xffffff,.75));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,6,4);sun.castShadow=true;scene.add(sun);
+fabricMat=new THREE.MeshStandardMaterial({color:design.color,roughness:.9});
+woodMat=new THREE.MeshStandardMaterial({color:design.wood,roughness:.55});
+roomGroup=new THREE.Group();buildRoom();roomGroup.visible=false;scene.add(roomGroup);
+buildSofa();
+(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
+addEventListener('resize',()=>{if(!renderer)return;const w=el.clientWidth;renderer.setSize(w,460);camera.aspect=w/460;camera.updateProjectionMatrix()})}
+function box(w,h,d,mat,x,y,z,r=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);if(r)m.rotation.x=r;m.castShadow=m.receiveShadow=true;return m}
+function buildRoom(){const floor=new THREE.Mesh(new THREE.PlaneGeometry(9,7),new THREE.MeshStandardMaterial({color:'#c8a878',roughness:.8}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;roomGroup.add(floor);
+const wallM=new THREE.MeshStandardMaterial({color:'#f3ead7'});
+const back=new THREE.Mesh(new THREE.PlaneGeometry(9,3.4),wallM);back.position.set(0,1.7,-2.2);roomGroup.add(back);
+const side=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),wallM);side.rotation.y=Math.PI/2;side.position.set(-3.6,1.7,0);roomGroup.add(side);
+const rug=new THREE.Mesh(new THREE.CircleGeometry(2.1,40),new THREE.MeshStandardMaterial({color:'#8a3324',roughness:1}));
+rug.rotation.x=-Math.PI/2;rug.position.y=.01;roomGroup.add(rug)}
+function buildSofa(){if(sofaGroup)scene.remove(sofaGroup);sofaGroup=new THREE.Group();
+const n=design.seats,sw=.78,W=n*sw+.5,classic=design.style==='classic';
+sofaGroup.add(box(W,.42,1.0,fabricMat,0,.42,0));                       // base
+sofaGroup.add(box(W,classic?1.0:.72,.24,fabricMat,0,classic?1.05:.9,-.42)); // back
+for(const s of[-1,1])sofaGroup.add(box(.26,classic?.78:.6,1.0,fabricMat,s*(W/2-.13),.72,0)); // arms
+for(let i=0;i<n;i++){const x=-W/2+.25+sw/2+i*sw;
+sofaGroup.add(box(sw-.08,.2,.78,fabricMat,x,.68,.05));               // seat cushion
+sofaGroup.add(box(sw-.08,classic?.62:.48,.16,fabricMat,x,classic?1.02:.92,-.3,-.12));} // back cushion
+for(const sx of[-1,1])for(const sz of[-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.025,.24,10),woodMat);
+leg.position.set(sx*(W/2-.18),.12,sz*.4);leg.castShadow=true;sofaGroup.add(leg)}
+sofaGroup.add(box(W,.07,.06,woodMat,0,.24,.52));                     // wood trim
+scene.add(sofaGroup)}
+function apply3d(){if(!inited||!fabricMat)return;fabricMat.color.set(design.color);
+fabricMat.roughness=design.fabric==='leather'?.35:design.fabric==='linen'?.95:.85;
+woodMat.color.set(design.wood)}
+function setSeats(n){design.seats=Math.max(1,Math.min(7,n));if(inited)buildSofa()}
+function setFabric(f){design.fabric=f;apply3d()}
+function setWood(hex){design.wood=hex;apply3d()}
+function setStyle(s){design.style=s;if(inited)buildSofa()}
+function cameraView(v){if(!inited)return;const p={front:[0,1.4,5.2],side:[5.2,1.4,0],back:[0,1.8,-5.2]}[v];camera.position.set(...p);controls.target.set(0,.6,0)}
+function toggleRoom(){roomOn=!roomOn;if(roomGroup)roomGroup.visible=roomOn}
+function download3d(){if(!renderer){alert('افتحي تبويب 3D الأول');return}renderer.render(scene,camera);
+const a=document.createElement('a');a.download='bobby-salon-design-3d.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
+
+/* ---------- Image to design ---------- */
+document.getElementById('salonPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+openChat();setState('analyzing','شهد بتحلل صورة الصالون…');
+const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const S=90;cv.width=S;cv.height=Math.max(1,Math.round(S*img.height/img.width));
+const x=cv.getContext('2d');x.drawImage(img,0,0,cv.width,cv.height);
+const d=x.getImageData(0,0,cv.width,cv.height).data;const buckets={};
+for(let i=0;i<d.length;i+=16){const r=d[i],g=d[i+1],b=d[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+if(mx>242&&mn>235)continue; // skip near-white background
+const key=[r>>5,g>>5,b>>5].join(',');(buckets[key]=buckets[key]||[]).push([r,g,b])}
+const sorted=Object.values(buckets).sort((a,b)=>b.length-a.length).slice(0,4)
+.map(arr=>{const m=[0,1,2].map(k=>Math.round(arr.reduce((s,p)=>s+p[k],0)/arr.length));
+return '#'+m.map(v=>v.toString(16).padStart(2,'0')).join('')});
+const main=sorted[0]||'#d9c3a3';
+const measS=+document.getElementById('measS').value,measW=+document.getElementById('measW').value;
+const seats=measS||Math.max(2,Math.min(5,Math.round(img.width/img.height*1.6)));
+setDesignColor(main);setSeats(seats);
+document.getElementById('imgResult').innerHTML=
+`<p>ألوان الصالون في صورتك: ${sorted.map(c=>`<span class="swatch" style="display:inline-block;background:${c};vertical-align:middle"></span> ${c}`).join(' ')}</p>
+<p>بنيت تصور 3D باللون الأساسي و${seats} مقاعد${measW?' وعرض تقريبي '+measW+' م':''}. ${measS?'':'عدد المقاعد تقديري من الصورة — أكديه أو عدّليه من الاستوديو.'}</p>
+<button onclick="showTab('d3');document.getElementById('studio').scrollIntoView()">شوفي التصميم 3D 🧊</button>`;
+say('حللت صورتك 📷 وبنيت تصور 3D بألوانها. ده تصور مبدئي، عدّلي اللون والمقاعد براحتك، والمعرض يراجعه فنيًا قبل التصنيع.','success')};
+img.src=URL.createObjectURL(f)});
+
+/* room analysis */
 document.getElementById('room').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;openChat();setState('analyzing','شهد بتحلل صورة غرفتك…');
 const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=40;const x=cv.getContext('2d');x.drawImage(img,0,0,40,40);
 const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;
-const warm=r>b+18, bright=(r+g+b)/3>150;
+const warm=r>b+18,bright=(r+g+b)/3>150;
 const rec=traders[T].products.filter(p=>warm?p.c.match(/بيج|ذهبي|وردي|عنابي/):p.c.match(/كحلي|رمادي|أخضر/)).slice(0,3);
-document.getElementById('analysis').innerHTML=`<p>غرفتك ألوانها ${warm?'دافية':'باردة'} وإضاءتها ${bright?'مشرقة':'هادية'}. ترشيح شهد:</p>`+rec.map(p=>`<p>🛋️ <b>${p.n}</b> — ${fmt(p.p)}</p>`).join('');
+document.getElementById('analysis').innerHTML=`<p>غرفتك ألوانها ${warm?'دافية':'باردة'} وإضاءتها ${bright?'مشرقة':'هادية'}. ترشيح شهد:</p>`+rec.map(p=>`<p>🛋️ <b>${p.n}</b> <button class="ghost" onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button></p>`).join('');
 say('حللت صورة غرفتك 📷 ألوانها '+(warm?'دافية':'باردة')+'، ورشحتلك '+(rec.map(p=>p.n).join('، ')||'تشكيلتنا')+'.','success')};
 img.src=URL.createObjectURL(f)});
-render();
+try{const saved=JSON.parse(localStorage.getItem('shahd-design')||'null');if(saved){Object.assign(design,saved.design);pieces=saved.pieces||pieces}}catch(e){}
+render();draw2d();renderRequests();
 </script></body></html>
