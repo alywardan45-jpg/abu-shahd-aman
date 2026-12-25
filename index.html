@@ -96,13 +96,19 @@ hr{border:0;border-top:3px dotted #cfe8e0;margin:34px 0}
 <div id="tab-d2">
 <div class="controls">
 <button onclick="addPiece('sofa')">+ كنبة</button><button onclick="addPiece('chair')">+ كرسي</button><button onclick="addPiece('table')">+ ترابيزة</button>
-<button class="ghost" onclick="removePiece()">احذفي المحدد</button>
+<button onclick="addPiece('rug')">+ سجادة</button><button onclick="addPiece('plant')">+ نبتة</button><button onclick="addPiece('lamp')">+ لمبة</button>
+<button class="ghost" onclick="rotatePiece()">🔄 لفّي القطعة</button><button class="ghost" onclick="duplicatePiece()">📋 انسخي</button>
+<button class="ghost" onclick="undo2d()">↩️ تراجع</button><button class="ghost" onclick="removePiece()">احذفي المحدد</button>
+<button class="ghost" onclick="zoom2d(1.15)">🔍+</button><button class="ghost" onclick="zoom2d(0.87)">🔍−</button>
+<label><input type="checkbox" id="snap" checked> مغناطيس الشبكة</label>
+<label>لون الحيطة <input type="color" id="wallC" value="#f3ead7" onchange="draw2d()"></label>
+<label>لون الأرضية <input type="color" id="floorC" value="#e8d5b5" onchange="draw2d()"></label>
 <label>عرض الغرفة (م) <input id="roomW" type="number" value="5" min="2" max="12" style="width:70px" onchange="draw2d()"></label>
 <label>طول الغرفة (م) <input id="roomL" type="number" value="4" min="2" max="12" style="width:70px" onchange="draw2d()"></label>
 </div>
 <div class="controls" id="swatches"></div>
 <canvas class="stage" id="c2d" width="760" height="520"></canvas>
-<p class="note">اسحبي أي قطعة لتحريكها داخل الغرفة. دوسي عليها لتحديدها ثم اختاري لون القماش.</p>
+<p class="note">اسحبي أي قطعة لتحريكها (بيشتغل باللمس). دوسي عليها لتحديدها، لفّيها أو انسخيها، والمقاسات بالمتر مكتوبة على كل قطعة.</p>
 <div class="controls"><button onclick="saveDesign()">💾 احفظي التصميم</button><button onclick="download2d()">⬇️ حمّلي صورة التصميم</button></div>
 </div>
 
@@ -111,6 +117,11 @@ hr{border:0;border-top:3px dotted #cfe8e0;margin:34px 0}
 <div class="controls">
 <button onclick="setSeats(design.seats+1)">+ مقعد</button><button onclick="setSeats(design.seats-1)">− مقعد</button>
 <select id="fabric" onchange="setFabric(this.value)"><option value="velvet">قماش: قطيفة</option><option value="linen">قماش: كتان</option><option value="leather">قماش: جلد</option></select>
+<select id="styleSel" onchange="setStyle(this.value)"><option value="classic">ستايل: كلاسيك مبطّن</option><option value="modern">ستايل: مودرن</option><option value="lshape">ستايل: حرف L</option><option value="chaise">ستايل: شيزلونج</option></select>
+<select id="pattern" onchange="setPattern(this.value)"><option value="plain">نقشة: سادة</option><option value="striped">نقشة: مخطط</option><option value="floral">نقشة: ورد</option></select>
+<label>لون المخدات <input type="color" id="pillowC" value="#e07856" onchange="setPillow(this.value)"></label>
+<button class="ghost" onclick="toggleSpin()">🔄 دوران تلقائي</button>
+<button class="ghost" onclick="cameraView('top')">من فوق</button>
 <label>لون الخشب <input type="color" id="wood" value="#7a4a21" onchange="setWood(this.value)"></label>
 <button class="ghost" onclick="cameraView('front')">من الأمام</button><button class="ghost" onclick="cameraView('side')">من الجانب</button><button class="ghost" onclick="cameraView('back')">من الخلف</button>
 <button class="ghost" onclick="toggleRoom()">🏠 غرفة افتراضية</button>
@@ -213,8 +224,12 @@ if(q.includes('خشب')&&(q.includes('أغمق')||q.includes('اغمق')||q.incl
 if(q.includes('خشب')&&(q.includes('أفتح')||q.includes('افتح'))){setWood('#b07a3f');document.getElementById('wood').value='#b07a3f';say('خليت الخشب أفتح ✨','success');return}
 if(/زود|زوّد|ضيف/.test(q)&&/مقعد|كرسي|قعدة/.test(q)){setSeats(design.seats+1);say('زودت مقعد، بقوا '+design.seats+' 🛋️','success');showTab('d3');return}
 if(/نقص|قلل|شيل/.test(q)&&/مقعد/.test(q)){setSeats(design.seats-1);say('قللت مقعد، بقوا '+design.seats+' 🛋️','success');showTab('d3');return}
-if(q.includes('مودرن')){setStyle('modern');say('خليته مودرن: ظهر أقصر ومساند أنعم ✨','success');showTab('d3');return}
-if(q.includes('كلاسيك')){setStyle('classic');say('خليته كلاسيك: ظهر أعلى ومساند أعرض 👑','success');showTab('d3');return}
+if(/حرف ?L|زاوية|ركنة|إل شيب/i.test(q)){setStyle('lshape');document.getElementById('styleSel').value='lshape';say('خليته حرف L ركنة واسعة 🛋️','success');showTab('d3');return}
+if(q.includes('شيزلونج')){setStyle('chaise');document.getElementById('styleSel').value='chaise';say('ضفت شيزلونج للاسترخاء 🌷','success');showTab('d3');return}
+if(q.includes('مخد')){for(const c in COLORS)if(q.includes(c)){setPillow(COLORS[c]);document.getElementById('pillowC').value=COLORS[c];say('خليت لون المخدات '+c+' ✨','success');showTab('d3');return}}
+if(/لف|دوّر|دور|برم/.test(q)&&/عرض|كاميرا|شكل|منظر|حوله|حواليه/.test(q)){showTab('d3');rotateView();say('بلف بيكي حوالين الصالون 🔄','success');return}
+if(q.includes('مودرن')){setStyle('modern');document.getElementById('styleSel').value='modern';say('خليته مودرن: ظهر أقصر ومساند أنعم ✨','success');showTab('d3');return}
+if(q.includes('كلاسيك')){setStyle('classic');document.getElementById('styleSel').value='classic';say('خليته كلاسيك: ظهر أعلى ومساند أعرض 👑','success');showTab('d3');return}
 if(q.includes('جانب')||q.includes('جنب')){showTab('d3');cameraView('side');say('دي من الجانب 👀','success');return}
 if(q.includes('غرفة')||q.includes('اوضة')||q.includes('أوضة')){showTab('d3');if(!roomOn)toggleRoom();say('ده شكله داخل غرفة استقبال 🏠','success');return}
 if(q.includes('صورة')&&(q.includes('3')||q.includes('حوّل')||q.includes('حول'))){showTab('img');document.getElementById('studio').scrollIntoView();say('ارفعي الصورة هنا 📷 وأنا أحلل ألوانها وأبني تصور 3D.','welcome');return}
@@ -227,7 +242,7 @@ if(!list.length)say('ملقيتش مطابق بالظبط، جرّبي لون أ
 else say('رشحتلك: '+list.slice(0,3).map(p=>p.n).join('، ')+'. دوسي «استفسري عن التصميم» أو «اطلبي عرض سعر».','success')},600)}
 
 /* ---------- Design state ---------- */
-const design={color:'#d9c3a3',seats:3,wood:'#7a4a21',fabric:'velvet',style:'classic'};
+const design={color:'#d9c3a3',seats:3,wood:'#7a4a21',fabric:'velvet',style:'classic',pillow:'#e07856',pattern:'plain'};
 function showTab(t){for(const k of['d2','d3','img'])document.getElementById('tab-'+k).style.display=k===t?'block':'none';if(t==='d3')init3d()}
 function setDesignColor(hex){design.color=hex;draw2d();apply3d()}
 function saveDesign(){localStorage.setItem('shahd-design',JSON.stringify({design,pieces}));say('حفظت تصميمك 💾 تقدري ترجعيله أي وقت.','success')}
@@ -242,82 +257,193 @@ function renderRequests(){const all=JSON.parse(localStorage.getItem('shahd-reque
 el.innerHTML=all.length?all.map(r=>`<p>🛋️ <b>${r.name}</b> (${r.phone}) — ${r.seats} مقاعد، ${r.style}، ${r.fabric}، لون ${r.color} — ${r.at}${r.notes?' — '+r.notes:''}</p>`).join(''):'<p>لا توجد طلبات بعد.</p>'}
 
 /* ---------- 2D editor ---------- */
-let pieces=[{t:'sofa',x:190,y:90,w:300,h:110,c:design.color},{t:'chair',x:90,y:260,w:110,h:110,c:'#c9a227'},{t:'chair',x:540,y:260,w:110,h:110,c:'#c9a227'},{t:'table',x:300,y:270,w:160,h:80,c:'#7a4a21'}];
-let sel=0,drag=null;
+let pieces=[{t:'rug',x:170,y:230,w:420,h:220,c:'#b5543c',r:0},{t:'sofa',x:230,y:80,w:300,h:115,c:design.color,r:0},{t:'chair',x:90,y:270,w:115,h:115,c:'#c9a227',r:0},{t:'chair',x:560,y:270,w:115,h:115,c:'#c9a227',r:0},{t:'table',x:305,y:285,w:160,h:85,c:'#7a4a21',r:0},{t:'plant',x:665,y:70,w:70,h:70,c:'#2e7d4f',r:0},{t:'lamp',x:35,y:70,w:60,h:60,c:'#f2c14e',r:0}];
+let sel=1,drag=null,zoom=1,history2d=[];
 const c2=document.getElementById('c2d'),x2=c2.getContext('2d');
-function draw2d(){const W=+document.getElementById('roomW').value||5,L=+document.getElementById('roomL').value||4;
-x2.clearRect(0,0,760,520);x2.fillStyle='#fff8ec';x2.fillRect(0,0,760,520);
-x2.strokeStyle='#e5d9bd';for(let i=0;i<=W;i++){x2.beginPath();x2.moveTo(i*760/W,0);x2.lineTo(i*760/W,520);x2.stroke()}
-for(let i=0;i<=L;i++){x2.beginPath();x2.moveTo(0,i*520/L);x2.lineTo(760,i*520/L);x2.stroke()}
-x2.fillStyle='#7a5c14';x2.font='bold 16px system-ui';x2.fillText('غرفة '+W+' × '+L+' م',16,26);
-pieces.forEach((p,i)=>{x2.fillStyle=p.c;x2.strokeStyle=i===sel?'#111':'#0006';x2.lineWidth=i===sel?4:2;
-x2.beginPath();x2.roundRect(p.x,p.y,p.w,p.h,18);x2.fill();x2.stroke();
-if(p.t!=='table'){x2.fillStyle='#0003';x2.fillRect(p.x+8,p.y+8,p.w-16,26);
-const n=p.t==='sofa'?3:1;for(let k=1;k<n;k++){x2.beginPath();x2.moveTo(p.x+p.w*k/n,p.y+40);x2.lineTo(p.x+p.w*k/n,p.y+p.h-8);x2.stroke()}}
-x2.fillStyle='#111';x2.font='bold 15px system-ui';x2.fillText(p.t==='sofa'?'كنبة':p.t==='chair'?'كرسي':'ترابيزة',p.x+12,p.y+p.h-12)})}
-function addPiece(t){pieces.push({t,x:280,y:200,w:t==='sofa'?280:t==='chair'?110:160,h:t==='table'?80:110,c:t==='table'?'#7a4a21':design.color});sel=pieces.length-1;draw2d()}
-function removePiece(){if(pieces.length>1){pieces.splice(sel,1);sel=0;draw2d()}}
-function pos(e){const r=c2.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*760/r.width,y:(t.clientY-r.top)*520/r.height}}
-c2.addEventListener('pointerdown',e=>{const p=pos(e);for(let i=pieces.length-1;i>=0;i--){const q=pieces[i];if(p.x>q.x&&p.x<q.x+q.w&&p.y>q.y&&p.y<q.y+q.h){sel=i;drag={dx:p.x-q.x,dy:p.y-q.y};draw2d();return}}});
-c2.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);const q=pieces[sel];q.x=Math.max(0,Math.min(760-q.w,p.x-drag.dx));q.y=Math.max(0,Math.min(520-q.h,p.y-drag.dy));draw2d()});
+function pushUndo(){history2d.push(JSON.stringify(pieces));if(history2d.length>40)history2d.shift()}
+function undo2d(){const h=history2d.pop();if(h){pieces=JSON.parse(h);sel=Math.min(sel,pieces.length-1);draw2d()}}
+function zoom2d(f){zoom=Math.max(.6,Math.min(2.2,zoom*f));draw2d()}
+function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function drawPiece(x,p,W){
+ x.save();x.translate(p.x+p.w/2,p.y+p.h/2);x.rotate((p.r||0)*Math.PI/180);x.translate(-p.w/2,-p.h/2);
+ x.shadowColor='#00000026';x.shadowBlur=10;x.shadowOffsetY=5;
+ if(p.t==='rug'){rr(x,0,0,p.w,p.h,26);x.fillStyle=p.c;x.fill();x.shadowBlur=0;rr(x,12,12,p.w-24,p.h-24,20);x.strokeStyle='#ffffffaa';x.lineWidth=4;x.stroke();rr(x,26,26,p.w-52,p.h-52,16);x.strokeStyle='#00000033';x.stroke()}
+ else if(p.t==='plant'){x.shadowBlur=0;x.fillStyle='#2e7d4f';for(let i=0;i<7;i++){const a=i/7*Math.PI*2;x.beginPath();x.ellipse(p.w/2+Math.cos(a)*p.w*.26,p.h/2+Math.sin(a)*p.h*.26,p.w*.2,p.h*.11,a,0,7);x.fill()}x.fillStyle='#a85b32';x.beginPath();x.arc(p.w/2,p.h/2,p.w*.2,0,7);x.fill();x.fillStyle='#7a3f20';x.beginPath();x.arc(p.w/2,p.h/2,p.w*.12,0,7);x.fill()}
+ else if(p.t==='lamp'){x.shadowBlur=0;const g=x.createRadialGradient(p.w/2,p.h/2,4,p.w/2,p.h/2,p.w/2);g.addColorStop(0,'#fff3b0');g.addColorStop(1,'#f2c14e00');x.fillStyle=g;x.beginPath();x.arc(p.w/2,p.h/2,p.w/2,0,7);x.fill();x.fillStyle='#f2c14e';x.beginPath();x.arc(p.w/2,p.h/2,p.w*.26,0,7);x.fill();x.strokeStyle='#b8860b';x.lineWidth=3;x.stroke()}
+ else if(p.t==='table'){rr(x,0,0,p.w,p.h,20);x.fillStyle=p.c;x.fill();x.shadowBlur=0;rr(x,10,10,p.w-20,p.h-20,14);x.strokeStyle='#ffffff55';x.lineWidth=3;x.stroke();x.fillStyle='#ffffff88';x.beginPath();x.ellipse(p.w/2,p.h/2,p.w*.16,p.h*.2,0,0,7);x.fill()}
+ else{ // sofa / chair with cushions
+  const n=p.t==='sofa'?3:1;
+  rr(x,0,0,p.w,p.h,24);x.fillStyle=shade(p.c,.82);x.fill();x.shadowBlur=0;           // back+arms base
+  rr(x,0,0,26,p.h,20);x.fillStyle=shade(p.c,.72);x.fill();rr(x,p.w-26,0,26,p.h,20);x.fill();
+  const cw=(p.w-52)/n;
+  for(let k=0;k<n;k++){rr(x,28+k*cw,14,cw-6,p.h*.42,14);x.fillStyle=shade(p.c,1.06);x.fill();   // back cushions
+   rr(x,28+k*cw,p.h*.58,cw-6,p.h*.34,12);x.fillStyle=p.c;x.fill()}                                  // seat cushions
+  x.fillStyle=design.pillow;rr(x,p.w*.16,p.h*.34,30,30,9);x.fill();rr(x,p.w*.78,p.h*.34,30,30,9);x.fill(); // throw pillows
+ }
+ x.restore();
+ // selection + measurement
+ x.save();x.translate(p.x+p.w/2,p.y+p.h/2);x.rotate((p.r||0)*Math.PI/180);
+ if(p===pieces[sel]){x.strokeStyle='#0f766e';x.lineWidth=3;x.setLineDash([8,5]);rr(x,-p.w/2-5,-p.h/2-5,p.w+10,p.h+10,24);x.stroke();x.setLineDash([])}
+ x.restore();
+ const names={sofa:'كنبة',chair:'كرسي',table:'ترابيزة',rug:'سجادة',plant:'نبتة',lamp:'لمبة'};
+ const m=(p.w/760*W).toFixed(1);
+ x.font='bold 14px Cairo,system-ui';x.textAlign='center';
+ const label=names[p.t]+' · '+m+' م';const tw=x.measureText(label).width+16;
+ x.fillStyle='#ffffffe6';rr(x,p.x+p.w/2-tw/2,p.y+p.h+6,tw,24,12);x.fill();
+ x.fillStyle='#123f3a';x.fillText(label,p.x+p.w/2,p.y+p.h+23);x.textAlign='start';
+}
+function draw2d(x=x2,scale=1){const W=+document.getElementById('roomW').value||5,L=+document.getElementById('roomL').value||4;
+ x.save();x.scale(scale,scale);
+ x.clearRect(0,0,760,520);
+ x.fillStyle=document.getElementById('wallC')?.value||'#f3ead7';x.fillRect(0,0,760,46);          // wall strip
+ x.fillStyle=document.getElementById('floorC')?.value||'#e8d5b5';x.fillRect(0,46,760,474);        // floor
+ x.strokeStyle='#00000014';x.lineWidth=1;
+ for(let i=0;i<=W*2;i++){x.beginPath();x.moveTo(i*760/(W*2),46);x.lineTo(i*760/(W*2),520);x.stroke()}
+ for(let i=0;i<=L*2;i++){x.beginPath();x.moveTo(0,46+i*474/(L*2));x.lineTo(760,46+i*474/(L*2));x.stroke()}
+ // window on wall
+ x.fillStyle='#bfe6f2';rr(x,300,8,160,30,8);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
+ x.beginPath();x.moveTo(380,8);x.lineTo(380,38);x.stroke();
+ x.fillStyle='#123f3a';x.font='bold 16px Cairo,system-ui';x.fillText('غرفة '+W+' × '+L+' م',16,30);
+ x.save();x.translate(380,283);x.scale(zoom,zoom);x.translate(-380,-283);
+ pieces.forEach(p=>drawPiece(x,p,W));
+ x.restore();x.restore()}
+const SIZES={sofa:[300,115],chair:[115,115],table:[160,85],rug:[420,220],plant:[70,70],lamp:[60,60]};
+function addPiece(t){pushUndo();const[w,h]=SIZES[t];pieces.push({t,x:380-w/2,y:260-h/2,w,h,c:t==='table'?'#7a4a21':t==='rug'?'#b5543c':t==='plant'?'#2e7d4f':t==='lamp'?'#f2c14e':design.color,r:0});sel=pieces.length-1;draw2d()}
+function removePiece(){if(pieces.length>1){pushUndo();pieces.splice(sel,1);sel=0;draw2d()}}
+function rotatePiece(){pushUndo();pieces[sel].r=((pieces[sel].r||0)+15)%360;draw2d()}
+function duplicatePiece(){pushUndo();const q={...pieces[sel],x:Math.min(700-pieces[sel].w,pieces[sel].x+28),y:Math.min(460-pieces[sel].y,pieces[sel].y+28)};pieces.push(q);sel=pieces.length-1;draw2d()}
+function pos(e){const r=c2.getBoundingClientRect();return{x:(e.clientX-r.left)*760/r.width,y:(e.clientY-r.top)*520/r.height}}
+function unzoom(p){return{x:380+(p.x-380)/zoom,y:283+(p.y-283)/zoom}}
+c2.addEventListener('pointerdown',e=>{c2.setPointerCapture(e.pointerId);const p=unzoom(pos(e));
+ for(let i=pieces.length-1;i>=0;i--){const q=pieces[i];const dx=p.x-(q.x+q.w/2),dy=p.y-(q.y+q.h/2);const a=-(q.r||0)*Math.PI/180;
+  const lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);
+  if(Math.abs(lx)<q.w/2&&Math.abs(ly)<q.h/2){sel=i;pushUndo();drag={dx:p.x-q.x,dy:p.y-q.y};draw2d();return}}});
+c2.addEventListener('pointermove',e=>{if(!drag)return;const p=unzoom(pos(e));const q=pieces[sel];
+ let nx=Math.max(-q.w/3,Math.min(760-q.w*2/3,p.x-drag.dx)),ny=Math.max(20,Math.min(520-q.h/2,p.y-drag.dy));
+ if(document.getElementById('snap')?.checked){nx=Math.round(nx/19)*19;ny=Math.round(ny/19)*19}
+ q.x=nx;q.y=ny;draw2d()});
 addEventListener('pointerup',()=>drag=null);
-function download2d(){const a=document.createElement('a');a.download='bobby-salon-design-2d.png';a.href=c2.toDataURL('image/png');a.click()}
+function download2d(){const cv=document.createElement('canvas');cv.width=2280;cv.height=1560;const x=cv.getContext('2d');
+ const z=zoom;zoom=1;draw2d(x,3);zoom=z;draw2d();
+ const a=document.createElement('a');a.download='abu-shahd-design-2d.png';a.href=cv.toDataURL('image/png');a.click()}
 
 /* swatches */
 const swHTML=Object.entries(COLORS).map(([n,hex])=>`<button class="swatch" title="${n}" style="background:${hex}" onclick="pickColor('${hex}')"></button>`).join('');
 document.getElementById('swatches').innerHTML='<span>لون القماش:</span>'+swHTML;
 document.getElementById('swatches3').innerHTML='<span>لون القماش:</span>'+swHTML;
-function pickColor(hex){setDesignColor(hex);if(pieces[sel]&&pieces[sel].t!=='table'){pieces[sel].c=hex;draw2d()}}
+function pickColor(hex){setDesignColor(hex);if(pieces[sel]&&!['table','plant','lamp'].includes(pieces[sel].t)){pieces[sel].c=hex;draw2d()}}
 
 /* ---------- 3D editor (Three.js) ---------- */
-let THREE=null,scene,camera,renderer,controls,sofaGroup,roomGroup,roomOn=false,fabricMat,woodMat,inited=false;
+let THREE=null,RB=null,scene,camera,renderer,controls,sofaGroup,roomGroup,roomOn=false,fabricMat,woodMat,pillowMat,inited=false;
+function fabricTexture(){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');
+ x.fillStyle=design.color;x.fillRect(0,0,256,256);
+ if(design.pattern==='striped'){x.fillStyle='#ffffff38';for(let i=0;i<256;i+=36)x.fillRect(i,0,14,256);x.fillStyle='#00000022';for(let i=18;i<256;i+=36)x.fillRect(i,0,4,256)}
+ else if(design.pattern==='floral'){for(let i=0;i<26;i++){const cx=(i*67)%256,cy=(i*97)%256;x.fillStyle='#ffffff55';
+   for(let k=0;k<5;k++){const a=k/5*Math.PI*2;x.beginPath();x.ellipse(cx+Math.cos(a)*9,cy+Math.sin(a)*9,8,5,a,0,7);x.fill()}
+   x.fillStyle=design.pillow;x.beginPath();x.arc(cx,cy,4.5,0,7);x.fill()}}
+ else{for(let i=0;i<5200;i++){x.fillStyle=Math.random()>.5?'#ffffff14':'#00000014';x.fillRect(Math.random()*256,Math.random()*256,2,2)}} // woven bump noise
+ const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.colorSpace=THREE.SRGBColorSpace;return t}
 async function init3d(){if(inited)return;inited=true;
 THREE=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+try{RB=(await import('three/addons/geometries/RoundedBoxGeometry.js')).RoundedBoxGeometry}catch(e){RB=null}
 const el=document.getElementById('gl');
 renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setSize(el.clientWidth,460);renderer.shadowMap.enabled=true;el.appendChild(renderer.domElement);
-scene=new THREE.Scene();scene.background=new THREE.Color('#efe7d8');
-camera=new THREE.PerspectiveCamera(45,el.clientWidth/460,.1,100);camera.position.set(3.4,2.2,4.6);
-controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;
-scene.add(new THREE.AmbientLight(0xffffff,.75));
-const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(4,6,4);sun.castShadow=true;scene.add(sun);
-fabricMat=new THREE.MeshStandardMaterial({color:design.color,roughness:.9});
-woodMat=new THREE.MeshStandardMaterial({color:design.wood,roughness:.55});
+renderer.setSize(el.clientWidth,460);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;el.appendChild(renderer.domElement);
+scene=new THREE.Scene();scene.background=new THREE.Color('#f6ecdb');
+camera=new THREE.PerspectiveCamera(45,el.clientWidth/460,.1,100);camera.position.set(3.6,2.3,4.8);
+controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.52;
+scene.add(new THREE.AmbientLight(0xfff2e0,.65));
+const sun=new THREE.DirectionalLight(0xffe8c4,2.0);sun.position.set(4,6,3);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-5;sun.shadow.camera.right=5;sun.shadow.camera.top=5;sun.shadow.camera.bottom=-5;scene.add(sun);
+const fill=new THREE.PointLight(0xffffff,.5,12);fill.position.set(-3,2.6,3);scene.add(fill);
+fabricMat=new THREE.MeshStandardMaterial({roughness:.88,bumpScale:.6});
+woodMat=new THREE.MeshStandardMaterial({color:design.wood,roughness:.5});
+pillowMat=new THREE.MeshStandardMaterial({color:design.pillow,roughness:.9});
+apply3d();
 roomGroup=new THREE.Group();buildRoom();roomGroup.visible=false;scene.add(roomGroup);
 buildSofa();
 (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
 addEventListener('resize',()=>{if(!renderer)return;const w=el.clientWidth;renderer.setSize(w,460);camera.aspect=w/460;camera.updateProjectionMatrix()})}
-function box(w,h,d,mat,x,y,z,r=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);if(r)m.rotation.x=r;m.castShadow=m.receiveShadow=true;return m}
-function buildRoom(){const floor=new THREE.Mesh(new THREE.PlaneGeometry(9,7),new THREE.MeshStandardMaterial({color:'#c8a878',roughness:.8}));
+function rbox(w,h,d,mat,x,y,z,rx=0,rz=0){const g=RB?new RB(w,h,d,4,Math.min(.07,h/2.2)):new THREE.BoxGeometry(w,h,d);
+ const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=m.receiveShadow=true;return m}
+function buildRoom(){const floor=new THREE.Mesh(new THREE.PlaneGeometry(10,8),new THREE.MeshStandardMaterial({color:'#cfa978',roughness:.75}));
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;roomGroup.add(floor);
-const wallM=new THREE.MeshStandardMaterial({color:'#f3ead7'});
-const back=new THREE.Mesh(new THREE.PlaneGeometry(9,3.4),wallM);back.position.set(0,1.7,-2.2);roomGroup.add(back);
-const side=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),wallM);side.rotation.y=Math.PI/2;side.position.set(-3.6,1.7,0);roomGroup.add(side);
-const rug=new THREE.Mesh(new THREE.CircleGeometry(2.1,40),new THREE.MeshStandardMaterial({color:'#8a3324',roughness:1}));
-rug.rotation.x=-Math.PI/2;rug.position.y=.01;roomGroup.add(rug)}
-function buildSofa(){if(sofaGroup)scene.remove(sofaGroup);sofaGroup=new THREE.Group();
-const n=design.seats,sw=.78,W=n*sw+.5,classic=design.style==='classic';
-sofaGroup.add(box(W,.42,1.0,fabricMat,0,.42,0));                       // base
-sofaGroup.add(box(W,classic?1.0:.72,.24,fabricMat,0,classic?1.05:.9,-.42)); // back
-for(const s of[-1,1])sofaGroup.add(box(.26,classic?.78:.6,1.0,fabricMat,s*(W/2-.13),.72,0)); // arms
-for(let i=0;i<n;i++){const x=-W/2+.25+sw/2+i*sw;
-sofaGroup.add(box(sw-.08,.2,.78,fabricMat,x,.68,.05));               // seat cushion
-sofaGroup.add(box(sw-.08,classic?.62:.48,.16,fabricMat,x,classic?1.02:.92,-.3,-.12));} // back cushion
-for(const sx of[-1,1])for(const sz of[-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.025,.24,10),woodMat);
-leg.position.set(sx*(W/2-.18),.12,sz*.4);leg.castShadow=true;sofaGroup.add(leg)}
-sofaGroup.add(box(W,.07,.06,woodMat,0,.24,.52));                     // wood trim
+for(let i=-4;i<=4;i++){const plank=new THREE.Mesh(new THREE.PlaneGeometry(.02,8),new THREE.MeshBasicMaterial({color:'#b98f56'}));plank.rotation.x=-Math.PI/2;plank.position.set(i,.002,0);roomGroup.add(plank)}
+const wallM=new THREE.MeshStandardMaterial({color:'#f3ead7',roughness:.95});
+const back=new THREE.Mesh(new THREE.PlaneGeometry(10,3.6),wallM);back.position.set(0,1.8,-2.4);back.receiveShadow=true;roomGroup.add(back);
+const side=new THREE.Mesh(new THREE.PlaneGeometry(8,3.6),new THREE.MeshStandardMaterial({color:'#e9f2ec',roughness:.95}));side.rotation.y=Math.PI/2;side.position.set(-3.9,1.8,0);roomGroup.add(side);
+// window with daylight
+const win=new THREE.Group();const pane=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.7),new THREE.MeshStandardMaterial({color:'#cfeaf5',emissive:'#bfe0ee',emissiveIntensity:.9}));
+win.add(pane);const frameM=new THREE.MeshStandardMaterial({color:'#ffffff'});
+for(const[fx,fy,fw,fh]of[[0,.88,2.02,.09],[0,-.88,2.02,.09],[-.98,0,.09,1.85],[.98,0,.09,1.85],[0,0,.06,1.7],[0,0,1.9,.06]]){
+ const f=new THREE.Mesh(new THREE.BoxGeometry(fw,fh,.06),frameM);f.position.set(fx,fy,.03);win.add(f)}
+win.position.set(2.2,1.95,-2.38);roomGroup.add(win);
+const winLight=new THREE.PointLight(0xd8ecff,1.1,9);winLight.position.set(2.2,2,-1.6);roomGroup.add(winLight);
+// rug with border
+const rug=new THREE.Mesh(new THREE.CircleGeometry(2.25,48),new THREE.MeshStandardMaterial({color:'#a84a34',roughness:1}));
+rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,.35);rug.receiveShadow=true;roomGroup.add(rug);
+const rugIn=new THREE.Mesh(new THREE.CircleGeometry(1.85,48),new THREE.MeshStandardMaterial({color:'#c46a4a',roughness:1}));
+rugIn.rotation.x=-Math.PI/2;rugIn.position.set(0,.018,.35);roomGroup.add(rugIn);
+// side tables + lamp + plant
+for(const sx of[-1,1]){const t=new THREE.Group();
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.05,24),woodMat);top.position.y=.55;top.castShadow=true;t.add(top);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.55,10),woodMat);leg.position.y=.27;t.add(leg);
+ t.position.set(sx*2.35,0,-.15);roomGroup.add(t)}
+const lampG=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,1.5,10),woodMat);pole.position.y=.75;lampG.add(pole);
+const shadeM=new THREE.Mesh(new THREE.CylinderGeometry(.19,.27,.34,20,1,true),new THREE.MeshStandardMaterial({color:'#ffe9b8',emissive:'#ffca66',emissiveIntensity:.55,side:THREE.DoubleSide}));
+shadeM.position.y=1.62;lampG.add(shadeM);
+const lampLight=new THREE.PointLight(0xffd9a0,.9,6);lampLight.position.y=1.6;lampG.add(lampLight);
+lampG.position.set(-2.35,0,-.15);roomGroup.add(lampG);
+const plant=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.36,16),new THREE.MeshStandardMaterial({color:'#a85b32'}));pot.position.y=.18;pot.castShadow=true;plant.add(pot);
+const leafM=new THREE.MeshStandardMaterial({color:'#2e7d4f',roughness:.9});
+for(let i=0;i<9;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),leafM);const a=i/9*Math.PI*2;
+ leaf.scale.set(1.6,.45,.7);leaf.position.set(Math.cos(a)*.24,.62+ (i%3)*.14,Math.sin(a)*.24);leaf.rotation.y=-a;leaf.castShadow=true;plant.add(leaf)}
+plant.position.set(2.35,0,-.15);roomGroup.add(plant)}
+function cushion(x,y,z,w,h,d,mat,rx=0,rz=0){return rbox(w,h,d,mat,x,y,z,rx,rz)}
+function buildSofa(){if(!inited)return;if(sofaGroup)scene.remove(sofaGroup);sofaGroup=new THREE.Group();
+const n=design.seats,sw=.8,W=n*sw+.56,classic=design.style==='classic',lshape=design.style==='lshape',chaise=design.style==='chaise';
+const backH=classic?1.12:.92;
+sofaGroup.add(rbox(W,.44,1.04,fabricMat,0,.42,0));                                     // base
+sofaGroup.add(rbox(W,backH-.35,.26,fabricMat,0,.62+(backH-.35)/2,-.42));              // back frame
+for(const sd of[-1,1]){ // curved arms: box + rolled cylinder top
+ sofaGroup.add(rbox(.28,classic?.62:.5,1.04,fabricMat,sd*(W/2-.14),.66,0));
+ const roll=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,1.0,18),fabricMat);
+ roll.rotation.x=Math.PI/2;roll.position.set(sd*(W/2-.14),classic?.99:.9,0);roll.castShadow=true;sofaGroup.add(roll)}
+for(let i=0;i<n;i++){const x=-W/2+.28+sw/2+i*sw;
+ const long=(chaise&&i===n-1)||(lshape&&i===n-1);
+ sofaGroup.add(cushion(x,.68,long?.42:.06,sw-.09,.22,long?1.55:.8,fabricMat));        // seat (chaise/L extends)
+ sofaGroup.add(cushion(x,classic?1.02:.9,-.3,sw-.09,classic?.6:.46,.18,fabricMat,-.13)); // back cushion
+ if(classic){const btnM=new THREE.MeshStandardMaterial({color:new THREE.Color(design.color).multiplyScalar(.55),roughness:.8});
+  for(let bx=-1;bx<=1;bx++)for(let by=0;by<2;by++){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),btnM);
+   b.position.set(x+bx*sw*.26,.92+by*.24,-.19);sofaGroup.add(b)}}}                     // tufting buttons
+if(lshape){sofaGroup.add(rbox(.84,.44,1.5,fabricMat,W/2-.42,.42,.72));                 // L return base
+ sofaGroup.add(rbox(.26,.72,1.5,fabricMat,W/2-.13,.8,.72))}                            // L side back
+// throw pillows, contrasting
+const pillowPos=n>1?[[-W/2+.55,.86,-.16,.28],[W/2-.55,.86,-.16,-.28],[0,.84,-.18,.12]]:[[0,.86,-.16,.2]];
+for(const[px,py,pz,rz]of pillowPos){const pl=cushion(px,py,pz,.42,.42,.16,pillowMat,-.15,rz);sofaGroup.add(pl)}
+for(const sx of[-1,1])for(const sz of[-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.028,.045,.24,10),woodMat);
+ leg.position.set(sx*(W/2-.2),.12,sz*.42);leg.castShadow=true;sofaGroup.add(leg)}       // tapered legs
+sofaGroup.add(rbox(W-.1,.08,.05,woodMat,0,.23,.53));                                   // wood trim
 scene.add(sofaGroup)}
-function apply3d(){if(!inited||!fabricMat)return;fabricMat.color.set(design.color);
-fabricMat.roughness=design.fabric==='leather'?.35:design.fabric==='linen'?.95:.85;
-woodMat.color.set(design.wood)}
+function apply3d(){if(!inited||!fabricMat)return;const tex=fabricTexture();
+ fabricMat.map=tex;fabricMat.bumpMap=tex;fabricMat.color.set('#ffffff');
+ fabricMat.roughness=design.fabric==='leather'?.32:design.fabric==='linen'?.96:.85;
+ fabricMat.needsUpdate=true;woodMat.color.set(design.wood);pillowMat.color.set(design.pillow)}
 function setSeats(n){design.seats=Math.max(1,Math.min(7,n));if(inited)buildSofa()}
 function setFabric(f){design.fabric=f;apply3d()}
 function setWood(hex){design.wood=hex;apply3d()}
+function setPillow(hex){design.pillow=hex;if(inited){pillowMat.color.set(hex);if(design.pattern==='floral')apply3d()}draw2d()}
+function setPattern(pat){design.pattern=pat;apply3d()}
 function setStyle(s){design.style=s;if(inited)buildSofa()}
-function cameraView(v){if(!inited)return;const p={front:[0,1.4,5.2],side:[5.2,1.4,0],back:[0,1.8,-5.2]}[v];camera.position.set(...p);controls.target.set(0,.6,0)}
+function cameraView(v){if(!inited)return;const p={front:[0,1.4,5.4],side:[5.4,1.4,0],back:[0,1.9,-5.4],top:[0,6.2,1.6]}[v];camera.position.set(...p);controls.target.set(0,.6,0)}
+function rotateView(){if(!inited)return;const a=Math.PI/3;const p=camera.position.clone().sub(controls.target);
+ const c=Math.cos(a),sn=Math.sin(a);camera.position.set(controls.target.x+p.x*c-p.z*sn,camera.position.y,controls.target.z+p.x*sn+p.z*c)}
+function toggleSpin(){if(!inited)return;controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=1.6}
 function toggleRoom(){roomOn=!roomOn;if(roomGroup)roomGroup.visible=roomOn}
 function download3d(){if(!renderer){alert('افتحي تبويب 3D الأول');return}renderer.render(scene,camera);
-const a=document.createElement('a');a.download='bobby-salon-design-3d.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
+const a=document.createElement('a');a.download='abu-shahd-design-3d.png';a.href=renderer.domElement.toDataURL('image/png');a.click()}
 
 /* ---------- Image to design ---------- */
 document.getElementById('salonPhoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
@@ -352,5 +478,5 @@ document.getElementById('analysis').innerHTML=`<p>غرفتك ألوانها ${wa
 say('حللت صورة غرفتك 📷 ألوانها '+(warm?'دافية':'باردة')+'، ورشحتلك '+(rec.map(p=>p.n).join('، ')||'تشكيلتنا')+'.','success')};
 img.src=URL.createObjectURL(f)});
 try{const saved=JSON.parse(localStorage.getItem('shahd-design')||'null');if(saved){Object.assign(design,saved.design);pieces=saved.pieces||pieces}}catch(e){}
-render();draw2d();renderRequests();
+render();draw2d();renderRequests();try{document.getElementById('styleSel').value=design.style;document.getElementById('pattern').value=design.pattern||'plain';document.getElementById('pillowC').value=design.pillow||'#e07856';document.getElementById('fabric').value=design.fabric;document.getElementById('wood').value=design.wood}catch(e){}
 </script></body></html>
