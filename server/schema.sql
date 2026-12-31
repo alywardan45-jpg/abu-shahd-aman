@@ -1,0 +1,63 @@
+-- Abu Shahd & Aman Smart Salon — database schema (Postgres / Neon / Supabase)
+CREATE TABLE IF NOT EXISTS traders (
+  id SERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  brand_color TEXT DEFAULT '#0f766e',
+  whatsapp TEXT DEFAULT '',
+  active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  trader_id INTEGER REFERENCES traders(id),
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  phone TEXT DEFAULT '',
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','trader','admin')),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT UNIQUE NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS designs (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  trader_id INTEGER REFERENCES traders(id),
+  name TEXT NOT NULL DEFAULT 'تصميمي',
+  data JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS inquiries (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  trader_id INTEGER REFERENCES traders(id),
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  message TEXT DEFAULT '',
+  design JSONB DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','quoted','manufacturing','delivered','cancelled')),
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS works (
+  id SERIAL PRIMARY KEY,
+  trader_id INTEGER REFERENCES traders(id),
+  title TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  image_url TEXT NOT NULL,
+  category TEXT DEFAULT 'كلاسيك',
+  active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_designs_user ON designs(user_id);
+CREATE INDEX IF NOT EXISTS idx_inquiries_trader ON inquiries(trader_id, status);
+CREATE INDEX IF NOT EXISTS idx_works_trader ON works(trader_id, active);
+INSERT INTO traders (slug, name) VALUES ('abu-shahd-aman','معرض أبو شهد وأمان')
+ON CONFLICT (slug) DO NOTHING;
