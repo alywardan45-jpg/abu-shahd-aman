@@ -87,12 +87,63 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 .micbtn{font-size:18px;padding:11px 16px}
 .micbtn.rec{background:linear-gradient(135deg,#c0392b,#e07856)}
 @media(max-width:760px){.about{grid-template-columns:1fr}.about img{height:380px}nav a{display:none}.hero{padding:52px 18px 60px;border-radius:34px}#gl{height:400px}header{border-radius:28px}}
+
+/* ===== Abu Shahd animated avatar: layers of his ORIGINAL photo only =====
+   No generated face, no cartoon, no beautification. Motion is CSS/JS
+   transforms on the same photo; jaw movement follows the real audio
+   level (WebAudio analyser) as a gentle simulation, not full lip-sync. */
+.abuAvatar{--jaw:0;position:relative;display:inline-block;border-radius:50%;overflow:hidden;flex:none;background:#cfe3c8;border:6px solid #fff;box-shadow:0 20px 44px #0f766e33;isolation:isolate}
+.abuAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.abuAvatar .av-base{position:relative;display:block}
+.abuAvatar .av-jaw{clip-path:ellipse(15% 10.5% at 50% 59.5%);transform:translateY(calc(var(--jaw)*1.15%));will-change:transform;
+ -webkit-mask-image:radial-gradient(ellipse 15% 10.5% at 50% 59.5%,#000 62%,transparent 98%);mask-image:radial-gradient(ellipse 15% 10.5% at 50% 59.5%,#000 62%,transparent 98%)}
+.abuAvatar .av-eye{clip-path:ellipse(6.4% 3.6% at 50% 50%);transform-origin:50% 38%;will-change:transform}
+.abuAvatar .av-eye-a{clip-path:ellipse(6.4% 3.6% at 41.5% 36.8%)}
+.abuAvatar .av-eye-b{clip-path:ellipse(6.4% 3.6% at 58.5% 36.8%)}
+.abuAvatar .av-ring{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;pointer-events:none;z-index:3}
+.abuAvatar .av-badge{position:absolute;bottom:4%;inset-inline-end:4%;z-index:4;width:26%;height:26%;min-width:18px;min-height:18px;border-radius:50%;background:#fff;box-shadow:0 4px 12px #0003;display:grid;place-items:center;font-size:clamp(10px,38%,17px);opacity:0;transform:scale(.6);transition:.25s}
+.abuAvatar--lg{width:176px;height:176px}
+.abuAvatar--hero{width:132px;height:132px}
+.abuAvatar--chat{width:58px;height:58px;border-width:3px}
+.abuAvatar--btn{width:84px;height:84px;border-width:4px;cursor:pointer;box-shadow:0 16px 40px #0f766e55}
+.abuBtnWrap{position:fixed;bottom:20px;left:20px;z-index:60;line-height:0}
+@media(prefers-reduced-motion:no-preference){
+ .abuAvatar .av-base{animation:avBreath 4.6s ease-in-out infinite;transform-origin:50% 68%}
+ .abuAvatar{animation:avSway 7.5s ease-in-out infinite;transform-origin:50% 72%}
+ .abuAvatar .av-eye{animation:avBlink 5.2s ease-in-out infinite}
+ .abuAvatar[data-state="speaking"] .av-ring{border-color:#e07856aa;animation:avTalkRing .5s ease-in-out infinite alternate}
+ .abuAvatar[data-state="listening"] .av-ring{border-color:#14b8a6;animation:avListen 1.15s ease-in-out infinite}
+ .abuAvatar[data-state="thinking"] .av-ring{border-color:#8b5e83;border-style:dashed;animation:avSpin 2.6s linear infinite}
+ .abuAvatar[data-state="thinking"]{animation:avThink 1.8s ease-in-out infinite}
+ .abuAvatar[data-state="success"] .av-ring{border-color:#22a06b}
+ .abuAvatar[data-state="success"]{animation:avNod .55s ease-in-out 2}
+ .abuAvatar[data-state="error"] .av-ring{border-color:#c0392b88}
+ .abuBtnWrap .abuAvatar{animation:avSway 7.5s ease-in-out infinite,float 3.5s ease-in-out infinite}
+ @keyframes avBreath{0%,100%{transform:scale(1.015) translateY(0)}50%{transform:scale(1.032) translateY(-.7%)}}
+ @keyframes avSway{0%,100%{transform:rotate(-.55deg) translateY(0)}50%{transform:rotate(.55deg) translateY(-.6%)}}
+ @keyframes avBlink{0%,94.5%,100%{transform:scaleY(1)}96.2%,97.4%{transform:scaleY(.14)}}
+ @keyframes avTalkRing{from{transform:scale(.985);opacity:.65}to{transform:scale(1.012);opacity:1}}
+ @keyframes avListen{0%,100%{transform:scale(.97);opacity:.55}50%{transform:scale(1.02);opacity:1}}
+ @keyframes avSpin{to{transform:rotate(360deg)}}
+ @keyframes avThink{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg) translateY(-.8%)}}
+ @keyframes avNod{0%,100%{transform:rotate(0)}35%{transform:rotate(1.4deg) translateY(1%)}70%{transform:rotate(-.8deg)}}
+}
+.abuAvatar[data-state="listening"] .av-badge,.abuAvatar[data-state="thinking"] .av-badge,
+.abuAvatar[data-state="success"] .av-badge,.abuAvatar[data-state="speaking"] .av-badge{opacity:1;transform:scale(1)}
+.abuAvatar[data-state="listening"] .av-badge::after{content:'🎙️'}
+.abuAvatar[data-state="thinking"] .av-badge::after{content:'💭'}
+.abuAvatar[data-state="success"] .av-badge::after{content:'✓';color:#178a57;font-weight:900}
+.abuAvatar[data-state="speaking"] .av-badge::after{content:'🔊'}
+@media(prefers-reduced-motion:reduce){
+ .abuAvatar,.abuAvatar img,.abuAvatar .av-ring{animation:none!important;transition:none!important}
+ .abuAvatar .av-jaw{transform:none}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 
 <div class="welcome" id="welcome"><div class="box">
-<img class="face" id="welcomeFace" src="assets/abu-shahd/welcome.jpg" alt="أبو شهد">
+<div class="abuAvatar abuAvatar--lg" id="welcomeFace" data-avatar data-state="idle" role="img" aria-label="أبو شهد، المساعد الصوتي للمعرض"><img class="av-base" src="assets/abu-shahd/welcome.jpg" alt=""><img class="av-jaw" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-a" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-b" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><span class="av-ring"></span><span class="av-badge" aria-hidden="true"></span></div>
 <div class="kicker" style="display:inline-block;background:#fff;color:var(--terra);padding:6px 18px;border-radius:999px;font-weight:900;letter-spacing:.14em;font-size:13px;margin-top:14px">ABU SHAHD &amp; AMAN · SMART SALON</div>
 <h2 style="font-size:32px;margin:10px 0">أهلًا بيك في معرض أبو شهد وأمان 🛋️</h2>
 <p id="welcomeText">أهلاً بيك في معرض أبو شهد وأمان، حبيب تونس ومصر! أنت اخترت المعرض الصح، وهتلاقي كل اللي يناسبك هنا عند أبو شهد وأمان. إحنا موجودين علشان نساعدك تختار الصالون اللي بتحلم بيه، ونوفرلك أفضل التصميمات والخامات والتفاصيل اللي تناسب ذوقك. نورتنا، ويلا بينا نختار مع بعض!</p>
@@ -109,7 +160,7 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <button onclick="document.getElementById('studio').scrollIntoView()">استوديو التصميم 🎨</button>
 <button onclick="toggleAdmin()">لوحة التحكم الرئيسية</button></div></header>
 
-<section class="hero"><div class="reveal"><img class="face" src="assets/abu-shahd/icon.jpg" alt="أبو شهد"><div class="kicker">ABU SHAHD &amp; AMAN · SMART SALON</div><h1>صالونات تليق ببيتك 🛋️</h1><p>اختاري تصميمًا جاهزًا، أو صممي صالونك بنفسك في الاستوديو، وأبو شهد معاكي خطوة بخطوة.</p>
+<section class="hero"><div class="reveal"><div class="abuAvatar abuAvatar--hero"  data-avatar data-state="idle" role="img" aria-label="أبو شهد، المساعد الصوتي للمعرض"><img class="av-base" src="assets/abu-shahd/welcome.jpg" alt=""><img class="av-jaw" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-a" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-b" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><span class="av-ring"></span><span class="av-badge" aria-hidden="true"></span></div><div class="kicker">ABU SHAHD &amp; AMAN · SMART SALON</div><h1>صالونات تليق ببيتك 🛋️</h1><p>اختاري تصميمًا جاهزًا، أو صممي صالونك بنفسك في الاستوديو، وأبو شهد معاكي خطوة بخطوة.</p>
 <button onclick="openChat()">كلم أبو شهد 💬</button> <button onclick="document.getElementById('studio').scrollIntoView()">صممي صالونك 🎨</button></div></section>
 
 <main class="wrap">
@@ -241,8 +292,8 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <a href="https://wa.me/21654588144" target="_blank"><button>💬 واتساب الرقم التاني</button></a>
 <button onclick="openChat()">تواصلي مع المعرض 💬</button></footer>
 
-<img class="abuBtn" id="abuBtn" src="assets/abu-shahd/icon.jpg" alt="أبو شهد" onclick="openChat()">
-<div class="chat" id="chat"><div class="chathead"><img id="abuFace" src="assets/abu-shahd/welcome.jpg" alt="أبو شهد"><div><b>أبو شهد</b><div id="state" style="font-size:13px;opacity:.85">أهلًا بيكي 🌷</div></div></div>
+<div class="abuBtnWrap" onclick="openChat()" title="كلم أبو شهد"><div class="abuAvatar abuAvatar--btn" id="abuBtn" data-avatar data-state="idle" role="img" aria-label="أبو شهد، المساعد الصوتي للمعرض"><img class="av-base" src="assets/abu-shahd/welcome.jpg" alt=""><img class="av-jaw" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-a" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-b" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><span class="av-ring"></span><span class="av-badge" aria-hidden="true"></span></div></div>
+<div class="chat" id="chat"><div class="chathead"><div class="abuAvatar abuAvatar--chat" id="abuFace" data-avatar data-state="idle" role="img" aria-label="أبو شهد، المساعد الصوتي للمعرض"><img class="av-base" src="assets/abu-shahd/welcome.jpg" alt=""><img class="av-jaw" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-a" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><img class="av-eye av-eye-b" src="assets/abu-shahd/welcome.jpg" alt="" aria-hidden="true"><span class="av-ring"></span><span class="av-badge" aria-hidden="true"></span></div><div><b>أبو شهد</b><div id="state" style="font-size:13px;opacity:.85">أهلًا بيكي 🌷</div></div></div>
 <div class="chiprow" style="margin:8px 0 0">
 <button class="ghost" id="dialectBtn" onclick="toggleDialect()">اللهجة: مصرية 🇪🇬</button>
 <button class="ghost" id="voiceBtn" onclick="toggleVoice()">🔇 صوت أبو شهد مقفول</button>
@@ -316,7 +367,6 @@ const works=[
 {n:'ترابيزة رخام كلاسيك مربعة',img:'assets/works/marble-table-square.jpg',d:'من أعمال المعرض الحقيقية: ترابيزة بسطح رخام وقاعدة خشب دهبي منحوتة.'},
 {n:'هيكل فوتيه مدهّب',img:'assets/works/frame-armchair-gilded-2.jpg',d:'من أعمال المعرض الحقيقية: هيكل فوتيه خشب منحوت مدهّب قبل التنجيد.'},
 {n:'هيكل فوتيه خشب منحوت',img:'assets/works/frame-armchair-wood-2.jpg',d:'من أعمال المعرض الحقيقية: هيكل فوتيه خشب منحوت في مرحلة التصنيع.'},
-{n:'أبو شهد على كنبة كلاسيك من شغله',img:'assets/works/abu-shahd-on-sofa.jpg',d:'من أعمال المعرض الحقيقية: كنبة كلاسيك بظهر كابيتونيه كريمي وخشب دهبي منحوت داخل المعرض.'},
 {n:'فوتيه كلاسيك رمادي مدهّب',img:'assets/works/classic-armchair-grey.jpg',d:'من أعمال المعرض الحقيقية: فوتيه كلاسيك بظهر كابيتونيه رمادي وقماش مزخرف وخشب دهبي منحوت.'}];
 function renderWorks(){const el=document.getElementById('works');if(!el)return;
 el.innerHTML=works.map((w,i)=>`<article class="card workcard">${w.vid?`<video src="${w.vid}" poster="${w.img}" controls preload="metadata" playsinline></video>`:`<img src="${w.img}" alt="${w.n}" loading="lazy" onclick="openWork(${i})">`}<div><h3>${w.n}</h3><p>كلاسيك · من أعمال المعرض الحقيقية 📸</p>
@@ -342,13 +392,39 @@ document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="
 function quoteReq(n){openChat();say('طلب عرض السعر لـ«'+n+'» وصل 🌷 المعرض هيتواصل معاكي بالسعر الرسمي. سيبي اسمك ورقمك في قسم إرسال التصميم أو كلمينا واتساب.','success');document.getElementById('modal').classList.remove('open')}
 function customize(n){document.getElementById('modal').classList.remove('open');document.getElementById('studio').scrollIntoView();openChat();say('يلا نخصص «'+n+'» على ذوقك 🎨 غيّري اللون وعدد المقاعد من الاستوديو، أو قوليلي وأنا أعدّل.','welcome')}
 function toggleAdmin(){const a=document.getElementById('admin');a.style.display=a.style.display==='none'?'block':'none';renderRequests();a.scrollIntoView()}
-function setState(s,label){document.getElementById('abuFace').src='assets/abu-shahd/welcome.jpg';document.getElementById('state').textContent=label}
+
+/* ===== Animated avatar (original photo layers; simulated jaw from real audio level) ===== */
+const AV_REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setAvatarState(st){document.querySelectorAll('[data-avatar]').forEach(el=>el.dataset.state=st||'idle')}
+let avCtx=null,avSources=new WeakMap(),avAnalyser=null,avRaf=0,avLevel=0,avSimTimer=0;
+function avSetJaw(v){document.querySelectorAll('[data-avatar]').forEach(el=>el.style.setProperty('--jaw',v.toFixed(3)))}
+function avLoop(){avRaf=0;if(AV_REDUCED)return;
+ const wa=document.getElementById('welcomeAudio');
+ const playing=(wa&&!wa.paused)||(typeof abuAudio!=='undefined'&&abuAudio&&!abuAudio.paused);
+ let target=0;
+ if(playing&&avAnalyser){const buf=new Uint8Array(avAnalyser.fftSize);avAnalyser.getByteTimeDomainData(buf);
+  let sum=0;for(let i=0;i<buf.length;i++){const d=(buf[i]-128)/128;sum+=d*d}
+  const rms=Math.sqrt(sum/buf.length);target=Math.min(1,Math.max(0,(rms-.018)*7))}
+ avLevel+=(target-avLevel)*(target>avLevel?.45:.18);
+ if(avLevel<.01&&!playing){avLevel=0;avSetJaw(0);return}
+ avSetJaw(avLevel);avRaf=requestAnimationFrame(avLoop)}
+function avatarListenTo(el){if(AV_REDUCED||!el)return;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!avCtx){avCtx=new AC();avAnalyser=avCtx.createAnalyser();avAnalyser.fftSize=512;avAnalyser.smoothingTimeConstant=.55;avAnalyser.connect(avCtx.destination)}
+  if(avCtx.state==='suspended')avCtx.resume();
+  if(!avSources.has(el)){const src=avCtx.createMediaElementSource(el);src.connect(avAnalyser);avSources.set(el,src)}
+ }catch(e){/* analyser unavailable: gentle simulated jaw while speaking */}
+ if(!avRaf)avRaf=requestAnimationFrame(avLoop)}
+function avatarSimTalk(on){clearInterval(avSimTimer);avSimTimer=0;
+ if(on&&!AV_REDUCED){avSimTimer=setInterval(()=>avSetJaw(.25+Math.random()*.65),95)}
+ else if(!on)avSetJaw(0)}
+function setState(s,label){setAvatarState(s==='welcome'?'idle':s);document.getElementById('state').textContent=label}
 function openChat(){document.getElementById('chat').classList.add('open');if(!document.getElementById('msgs').children.length)say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا أبو شهد. اختاري صالون، أو صمميه بنفسك وقوليلي أعدّل إيه.','welcome')}
 let dialect=localStorage.getItem('abu-dialect')||'eg',voiceOn=localStorage.getItem('abu-voice')==='1';
 const MALE_AR=/hamed|naayf|shakir|bassel|majed|tarik|tarek|male|رجل|حامد/i;
 const FEMALE_AR=/salma|zariyah|amira|layla|noura|amal|hoda|maryam|fatima|aisha|female|woman/i;
 let abuAudio=null,abuAudioUrl=null,speakSeq=0;
-function stopAbuVoice(){speakSeq++;if(abuAudio){try{abuAudio.pause()}catch(e){}abuAudio=null}
+function stopAbuVoice(){speakSeq++;avatarSimTalk(false);if(abuAudio){try{abuAudio.pause()}catch(e){}abuAudio=null}
 if(abuAudioUrl){URL.revokeObjectURL(abuAudioUrl);abuAudioUrl=null}
 if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
 function pickMaleVoice(){if(!('speechSynthesis' in window))return null;
@@ -361,15 +437,15 @@ if(!clean)return;stopAbuVoice();const seq=speakSeq;
 try{const r=await fetch('https://bobby-smart-kids.vercel.app/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:clean,lang:'ar',voice:'hamed',speed:.95})});
 if(!r.ok||!(r.headers.get('content-type')||'').includes('audio'))throw new Error('tts');
 const blob=await r.blob();if(seq!==speakSeq||!voiceOn)return;
-abuAudioUrl=URL.createObjectURL(blob);abuAudio=new Audio(abuAudioUrl);
-abuAudio.onended=()=>{if(abuAudioUrl)URL.revokeObjectURL(abuAudioUrl);abuAudioUrl=null;abuAudio=null};
+abuAudioUrl=URL.createObjectURL(blob);abuAudio=new Audio(abuAudioUrl);setAvatarState('speaking');avatarListenTo(abuAudio);
+abuAudio.onended=()=>{if(abuAudioUrl)URL.revokeObjectURL(abuAudioUrl);abuAudioUrl=null;abuAudio=null;setAvatarState('idle');avatarSimTalk(false)};
 await abuAudio.play()}
 catch(e){if(seq!==speakSeq||!voiceOn)return;
 // Offline fallback: a clearly male Arabic device voice only.
 // No male voice on the device = silence, never a female voice.
 const v=pickMaleVoice();if(!v)return;
-try{const u=new SpeechSynthesisUtterance(clean);u.voice=v;u.lang=v.lang;u.rate=.95;u.pitch=1;speechSynthesis.speak(u)}catch(err){}}}
-function say(t,s='speaking'){setState(s,s==='welcome'?'أهلًا بيكي 🌷':'أبو شهد بيتكلم…');const d=document.createElement('div');d.className='msg';d.textContent=t;document.getElementById('msgs').append(d);d.scrollIntoView();speakText(t)}
+try{const u=new SpeechSynthesisUtterance(clean);u.voice=v;u.lang=v.lang;u.rate=.95;u.pitch=1;setAvatarState('speaking');avatarSimTalk(true);u.onend=u.onerror=()=>{avatarSimTalk(false);setAvatarState('idle')};speechSynthesis.speak(u)}catch(err){setAvatarState('idle')}}}
+function say(t,s='speaking'){setState(voiceOn?'speaking':s,s==='welcome'?'أهلًا بيكي 🌷':(voiceOn?'أبو شهد بيتكلم…':'أبو شهد معاكي 🌷'));const d=document.createElement('div');d.className='msg';d.textContent=t;document.getElementById('msgs').append(d);d.scrollIntoView();speakText(t)}
 function sayCards(list){list.slice(0,3).forEach(p=>{const i=traders[T].products.indexOf(p);const d=document.createElement('div');d.className='chatcard';
 d.innerHTML=`<img src="${p.img}" alt="${p.n}"><div><b>${p.n}</b><small>${p.c} · ${p.s} · ${p.style}</small><br>
 <button onclick="detail(${i})">استفسري</button><button class="ghost" onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button></div>`;
@@ -390,7 +466,7 @@ recog=new SR();recog.lang=dialect==='tn'?'ar-TN':'ar-EG';recog.interimResults=fa
 recog.onstart=()=>{recOn=true;btn.classList.add('rec');btn.textContent='⏹️';setState('listening','أبو شهد بيسمعك… اتكلمي 🎙️')};
 recog.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('inp').value=t;send()};
 recog.onerror=e=>{say(e.error==='not-allowed'?'الميكروفون محتاج إذن من المتصفح 🎙️ اسمحي بيه من إعدادات الموقع، أو اكتبي سؤالك هنا.':'معرفتش أسمعك كويس، جرّبي تاني أو اكتبي سؤالك 🌷','error')};
-recog.onend=()=>{recOn=false;btn.classList.remove('rec');btn.textContent='🎙️'};
+recog.onend=()=>{recOn=false;btn.classList.remove('rec');btn.textContent='🎙️';if(!document.querySelector('[data-avatar][data-state="thinking"]'))setAvatarState('idle')};
 try{stopAbuVoice();recog.start()}catch(e){say('الميكروفون مش جاهز دلوقتي، اكتبي سؤالك هنا 🌷','error')}}
 const COLORS={'بيج':'#d9c3a3','ذهبي':'#c9a227','أخضر':'#1f6f4a','زمردي':'#0f7a5c','كحلي':'#1e3a5f','وردي':'#e3a7b8','رمادي':'#8a8f98','عنابي':'#6e1423','أبيض':'#f5f1e8','أسود':'#222222','بني':'#7a4a21','أزرق':'#2f5fb3','أحمر':'#a31f34'};
 function send(){const inp=document.getElementById('inp');const q=inp.value.trim();if(!q)return;inp.value='';
@@ -907,8 +983,8 @@ try{const saved=JSON.parse((localStorage.getItem('abu-design')||localStorage.get
 let welcomeSound=localStorage.getItem('abu-welcome-sound')!=='0';
 function syncWelcomeBtn(){const b=document.getElementById('welcomeMute');if(b)b.textContent=welcomeSound?'🔊 الصوت شغال':'🔇 الصوت مقفول'}
 function toggleWelcomeSound(){welcomeSound=!welcomeSound;localStorage.setItem('abu-welcome-sound',welcomeSound?'1':'0');syncWelcomeBtn();
-const a=document.getElementById('welcomeAudio');if(!welcomeSound){a.pause()}else if(document.getElementById('welcome').classList.contains('open')){a.play().catch(()=>{})}}
-function closeWelcome(){document.getElementById('welcome').classList.remove('open');
+const a=document.getElementById('welcomeAudio');if(!welcomeSound){a.pause();setAvatarState('idle')}else if(document.getElementById('welcome').classList.contains('open')){a.play().catch(()=>{})}}
+function closeWelcome(){setAvatarState('idle');avatarSimTalk(false);document.getElementById('welcome').classList.remove('open');
 const a=document.getElementById('welcomeAudio');a.pause();
 if(document.getElementById('welcomeAgain').checked)localStorage.setItem('abu-welcome-hide','1');
 sessionStorage.setItem('abu-welcome-seen','1')}
@@ -916,7 +992,7 @@ let welcomeStarted=false;
 function startWelcome(){const a=document.getElementById('welcomeAudio');const btn=document.getElementById('welcomeStart');
 if(welcomeStarted){closeWelcome();openChat();return}
 welcomeStarted=true;btn.textContent='ادخل المعرض 🛋️';
-if(welcomeSound){a.currentTime=0;a.play().catch(()=>{});a.onended=()=>{closeWelcome();openChat()}}
+if(welcomeSound){a.currentTime=0;setAvatarState('speaking');avatarListenTo(a);a.play().catch(()=>setAvatarState('idle'));a.onended=()=>{setAvatarState('idle');closeWelcome();openChat()}}
 else{closeWelcome();openChat()}}
 function skipWelcome(){closeWelcome()}
 (function(){syncWelcomeBtn();syncChatBtns();
