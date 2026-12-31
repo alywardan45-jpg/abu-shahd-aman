@@ -1,1 +1,0 @@
-<!doctype html><input id=s type=password><button id=b>Run setup</button><pre id=o></pre><script>b.onclick=async()=>{let r=await fetch('/api/setup',{method:'POST',headers:{'x-setup-secret':s.value,'content-type':'application/json'},body:'{}'});o.textContent=r.status+' '+(await r.text())}</script>
