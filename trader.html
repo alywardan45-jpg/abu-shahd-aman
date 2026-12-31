@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دخول صاحب المعرض — أبو شهد وأمان</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#fff8ec;color:#123b3a}
+  .wrap{max-width:480px;margin:0 auto;padding:24px 16px 48px}
+  .hero{text-align:center} .hero img{width:190px;max-width:60vw;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+  h1{font-size:26px;margin:6px 0 2px} .sub{color:#5a6d6c;margin:0 0 18px}
+  .card{background:#fff;border:2px solid #d9efe9;border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(15,118,110,.08)}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;padding:11px;border-radius:14px;border:2px solid #0f766e;background:#fff;color:#0f766e;font-weight:700;font-size:15px;cursor:pointer}
+  .tabs button.on{background:#0f766e;color:#fff}
+  label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+  input{width:100%;padding:13px;border:2px solid #cfe6e0;border-radius:14px;font-size:16px;background:#fffdf8}
+  input:focus{outline:2px solid #14b8a6;border-color:#14b8a6}
+  .main{width:100%;margin-top:18px;padding:14px;border:0;border-radius:16px;background:#0f766e;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+  .ghost{width:100%;margin-top:10px;padding:12px;border:2px solid #cfe6e0;border-radius:16px;background:#fff;color:#123b3a;font-weight:700;cursor:pointer}
+  .ghost:disabled{opacity:.55;cursor:default}
+  .msg{min-height:22px;margin-top:12px;font-weight:700;text-align:center}
+  .err{color:#b3261e}.ok{color:#0f766e}.note{color:#5a6d6c;font-size:13px;text-align:center;margin-top:10px;line-height:1.7}
+  .item{background:#fffdf8;border:2px solid #eef3f1;border-radius:16px;padding:13px;margin:10px 0}
+  select{padding:9px;border-radius:10px;border:2px solid #cfe6e0;font-size:15px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="assets/abu-shahd/cutout.png" alt="أبو شهد">
+    <h1>دخول صاحب المعرض 🛋️</h1>
+    <p class="sub">معرض أبو شهد وأمان — لوحتك الخاصة، طلبات عملائك وأعمالك</p>
+  </div>
+
+  <div class="card" id="authCard">
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="showTab('login')">تسجيل الدخول</button>
+      <button id="tabFirst" onclick="showTab('first')">أول مرة هنا</button>
+    </div>
+
+    <div id="loginBox">
+      <label>رقم التليفون</label>
+      <input id="loginPhone" type="tel" inputmode="tel" placeholder="+216 58 134 959" autocomplete="username">
+      <label>كلمة السر</label>
+      <input id="loginPass" type="password" placeholder="كلمة السر بتاعتك" autocomplete="current-password">
+      <button class="main" onclick="traderLogin()">ادخل لوحتك 🔐</button>
+    </div>
+
+    <div id="firstBox" class="hidden">
+      <p class="note" style="text-align:right">أهلًا بيك يا أبو شهد 🌷 أول مرة بس: اكتب رقم تليفونك وكود التفعيل اللي وصلّك من إدارة المنصة، واختار كلمة سرك بنفسك.</p>
+      <label>رقم التليفون</label>
+      <input id="regPhone" type="tel" inputmode="tel" placeholder="+216 58 134 959" autocomplete="username">
+      <label>كود التفعيل</label>
+      <input id="regCode" placeholder="الكود اللي وصلّك" autocomplete="one-time-code">
+      <label>اختار كلمة سرك (8 على الأقل، حروف وأرقام مع بعض)</label>
+      <input id="regPass" type="password" placeholder="مثال: salon2026" autocomplete="new-password">
+      <button class="main" onclick="traderRegister()">فعّل حسابي وادخل ✅</button>
+    </div>
+
+    <button class="ghost" id="googleBtn" disabled>الدخول بإيميل جوجل — هيتفعّل قريب</button>
+    <div id="googleDiv" style="display:flex;justify-content:center;margin-top:10px"></div>
+    <p class="msg" id="msg"></p>
+    <p class="note">الدخول ده لصاحب المعرض بس. بيانات عملائك محفوظة ومحدش غيرك وإدارة المنصة يقدر يشوفها.</p>
+  </div>
+
+  <div class="card hidden" id="dashCard">
+    <h2 id="dashTitle" style="margin-top:0">لوحتي 🛋️</h2>
+    <h3>📩 طلبات العملاء</h3>
+    <div id="inqList">بنحمّل…</div>
+    <h3>📸 أعمالي على المنصة</h3>
+    <div id="worksList">بنحمّل…</div>
+    <button class="ghost" onclick="location.href='index.html'">افتح المنصة زي العميل 👀</button>
+    <button class="ghost" onclick="traderLogout()">تسجيل الخروج</button>
+  </div>
+</div>
+
+<script>
+const API = /github\.io$/.test(location.hostname) ? 'https://abu-shahd-aman.vercel.app/api' : '/api';
+const STATUS = { new:'جديد 🆕', contacted:'تم التواصل 📞', quoted:'اتعرض السعر 💬', manufacturing:'في التصنيع 🛠️', delivered:'تم التسليم ✅', cancelled:'ملغي ❌' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let token = localStorage.getItem('abu-token') || '';
+let me = JSON.parse(localStorage.getItem('abu-user') || 'null');
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'السيرفر مش متاح دلوقتي، جرّب تاني');
+  return j;
+}
+function showMsg(t, ok) { const m = document.getElementById('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function showTab(t) {
+  document.getElementById('loginBox').classList.toggle('hidden', t !== 'login');
+  document.getElementById('firstBox').classList.toggle('hidden', t !== 'first');
+  document.getElementById('tabLogin').classList.toggle('on', t === 'login');
+  document.getElementById('tabFirst').classList.toggle('on', t === 'first');
+  showMsg('', true);
+}
+const val = id => document.getElementById(id).value.trim();
+function setSession(j) {
+  token = j.token; me = j.user;
+  localStorage.setItem('abu-token', token); localStorage.setItem('abu-user', JSON.stringify(me));
+  openDash();
+}
+async function traderLogin() {
+  try { setSession(await api('/auth/trader/login', { method:'POST', body: JSON.stringify({ phone: val('loginPhone'), password: val('loginPass') }) })); }
+  catch (e) { showMsg(e.message); }
+}
+async function traderRegister() {
+  const pw = val('regPass');
+  if (!(pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw))) return showMsg('كلمة السر لازم 8 على الأقل وفيها حروف وأرقام مع بعض');
+  try { setSession(await api('/auth/trader/register', { method:'POST', body: JSON.stringify({ phone: val('regPhone'), invite_code: val('regCode'), password: pw }) })); }
+  catch (e) { showMsg(e.message); }
+}
+async function traderLogout() {
+  try { await api('/auth/logout', { method:'POST', body:'{}' }); } catch (e) {}
+  token = ''; me = null; localStorage.removeItem('abu-token'); localStorage.removeItem('abu-user');
+  document.getElementById('dashCard').classList.add('hidden');
+  document.getElementById('authCard').classList.remove('hidden');
+}
+async function setStatus(id, status) {
+  try { await api('/admin/inquiries/' + id, { method:'PATCH', body: JSON.stringify({ status }) }); }
+  catch (e) { alert(e.message); openDash(); }
+}
+async function openDash() {
+  document.getElementById('authCard').classList.add('hidden');
+  const dash = document.getElementById('dashCard'); dash.classList.remove('hidden');
+  document.getElementById('dashTitle').textContent = 'أهلًا بيك يا ' + (me?.name || 'أبو شهد') + ' 🛋️';
+  try {
+    const { inquiries } = await api('/admin/inquiries');
+    document.getElementById('inqList').innerHTML = inquiries.length ? inquiries.map(r =>
+      `<div class="item"><b>${esc(r.name)}</b> (${esc(r.phone)})<br>${esc(r.message || '')}<br>
+       <small>${new Date(r.created_at).toLocaleString('ar-EG')}</small><br>
+       <select onchange="setStatus(${r.id},this.value)">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${r.status===k?'selected':''}>${v}</option>`).join('')}</select>
+       <a href="https://wa.me/${esc(String(r.phone).replace(/[^0-9]/g,''))}" target="_blank" rel="noopener">واتساب العميل 💬</a></div>`).join('')
+      : '<p class="note">لا توجد طلبات بعد، أول طلب هيظهر هنا على طول.</p>';
+    const { works } = await api('/admin/works');
+    document.getElementById('worksList').innerHTML = works.length ? works.map(w =>
+      `<div class="item">🛋️ <b>${esc(w.title)}</b> — ${esc(w.category || '')}</div>`).join('')
+      : '<p class="note">أعمالك المصورة موجودة في معرض المنصة، وأي عمل جديد تضيفه الإدارة هيظهر هنا.</p>';
+  } catch (e) {
+    document.getElementById('inqList').innerHTML = '<p class="note">' + esc(e.message) + '</p>';
+  }
+}
+
+/* Google sign-in: enabled only when the server has GOOGLE_CLIENT_ID set. */
+api('/auth/config').then(cfg => {
+  if (!cfg.google_enabled) return; // button stays disabled with honest label
+  document.getElementById('googleBtn').classList.add('hidden');
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: async resp => {
+      try {
+        setSession(await api('/auth/google', { method:'POST', body: JSON.stringify({ credential: resp.credential, invite_code: val('regCode') }) }));
+      } catch (e) { showMsg(e.message); }
+    }});
+    google.accounts.id.renderButton(document.getElementById('googleDiv'), { theme:'outline', size:'large', text:'signin_with', locale:'ar' });
+  };
+  document.head.appendChild(s);
+}).catch(() => {});
+
+/* Already signed in as trader/admin? Go straight to the dashboard. */
+if (token && me && ['trader','admin'].includes(me.role)) {
+  api('/auth/me').then(j => { me = j.user; openDash(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
