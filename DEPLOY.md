@@ -6,9 +6,9 @@
 - `index.html` + `assets/` — الفرونت (شغال على GitHub Pages زي ما هو، وعلى Vercel كمان)
 - `assets/account.js` — الحسابات وتصميماتي والطلبات ولوحة التحكم الحقيقية
 - `api/[...path].mjs` — مدخل Vercel Serverless
-- `server/app.mjs` — الـAPI كله، `server/schema.sql` — السكيما (بتتنفذ تلقائيًا أول طلب)
+- `server/app.mjs` — الـAPI كله، `server/tts.mjs` — صوت أبو شهد (حامد) من سيرفر المنصة نفسها، `server/schema.sql` — السكيما (بتتنفذ تلقائيًا أول طلب)
 - `server/local.mjs` — تشغيل محلي، `tests/api.test.mjs` — اختبار دورة كاملة (`npm test`)
-- `package.json` — الاعتماد الوحيد للإنتاج: `pg`
+- `package.json` — اعتماديات الإنتاج: `pg` + `msedge-tts` (صوت حامد المجاني) + `https-proxy-agent`
 
 ## خطوات النشر بالترتيب
 1. ارفعي الملفات دي على ريبو `alywardan45-jpg/abu-shahd-aman` فرع `main`:
@@ -53,6 +53,7 @@
   `POST /api/admin/works` · `DELETE /api/admin/works/:id`
 - أدمن بس: `GET/POST /api/admin/traders`
 - `POST /api/setup` (بهيدر السر) · `GET /api/health`
+- `POST /api/tts` — صوت حامد (`ar-SA-HamedNeural`) من سيرفر أبو شهد نفسه؛ المنصة منفصلة تمامًا ولا تنادي أي منصة تانية، ومفيش صوت بنت fallback أبدًا (الخطأ يرجع رسالة عربي والواجهة تسكت أو صوت راجل صريح من الجهاز)
 
 من غير حساب: التصفح والمساعد والاستوديو شغالين، والحفظ المحلي على الجهاز احتياطي لو السيرفر مش متاح.
 مفيش أسعار أو عملات معروضة في أي مكان.

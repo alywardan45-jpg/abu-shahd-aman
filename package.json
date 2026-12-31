@@ -1,1 +1,1 @@
-{"name":"abu-shahd-aman","private":true,"type":"module","engines":{"node":">=18"},"scripts":{"test":"node tests/api.test.mjs","start":"node server/local.mjs"},"dependencies":{"pg":"^8.13.0"},"devDependencies":{"pg-mem":"^3.0.0"}}
+{"name":"abu-shahd-aman","private":true,"type":"module","engines":{"node":">=18"},"scripts":{"test":"node tests/api.test.mjs","start":"node server/local.mjs"},"dependencies":{"https-proxy-agent":"^9.1.2","msedge-tts":"^2.1.1","pg":"^8.13.0"},"devDependencies":{"pg-mem":"^3.0.0"}}
