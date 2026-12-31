@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تفعيل حساب الأدمن — أبو شهد وأمان</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#fff8ec;color:#123b3a}
+  .wrap{max-width:480px;margin:0 auto;padding:24px 16px 48px}
+  .hero{text-align:center} .hero img{width:170px;max-width:55vw;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+  h1{font-size:26px;margin:6px 0 2px} .sub{color:#5a6d6c;margin:0 0 18px;line-height:1.8}
+  .card{background:#fff;border:2px solid #d9efe9;border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(15,118,110,.08)}
+  label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+  input{width:100%;padding:13px;border:2px solid #cfe6e0;border-radius:14px;font-size:16px;background:#fffdf8}
+  input:focus{outline:2px solid #14b8a6;border-color:#14b8a6}
+  .main{width:100%;margin-top:18px;padding:14px;border:0;border-radius:16px;background:#0f766e;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+  .main:disabled{opacity:.55;cursor:default}
+  .msg{min-height:22px;margin-top:12px;font-weight:700;text-align:center;line-height:1.8}
+  .err{color:#b3261e}.ok{color:#0f766e}.note{color:#5a6d6c;font-size:13px;text-align:center;margin-top:10px;line-height:1.8}
+  .hidden{display:none}
+  .success{text-align:center;font-size:17px;line-height:2}
+  .success .big{font-size:44px}
+  a.btn{display:block;margin-top:16px;padding:14px;border-radius:16px;background:#0f766e;color:#fff;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="assets/abu-shahd/cutout.png" alt="أبو شهد">
+    <h1>تفعيل حساب الأدمن 🔐</h1>
+    <p class="sub">دي صفحتك إنتي بس يا صاحبة المنصة. اختاري كلمة سر الأدمن بنفسك،
+    إنتي الوحيدة اللي هتعرفيها، ومحدش تاني يقدر يدخل على شغل الناس غيرك.</p>
+  </div>
+
+  <div class="card" id="claimCard">
+    <label>كود التفعيل</label>
+    <input id="code" placeholder="الكود اللي وصلك" autocomplete="one-time-code">
+    <label>كلمة سر جديدة (8 على الأقل، حروف وأرقام مع بعض)</label>
+    <input id="pass" type="password" placeholder="اختاريها بنفسك" autocomplete="new-password">
+    <label>اكتبي كلمة السر تاني للتأكيد</label>
+    <input id="pass2" type="password" placeholder="نفس كلمة السر" autocomplete="new-password">
+    <button class="main" id="goBtn" onclick="claim()">فعّلي حسابي ✅</button>
+    <p class="msg" id="msg"></p>
+    <p class="note">كود التفعيل بيشتغل مرة واحدة بس وبعدها بيتلغي.
+    كلمة سرك بتتخزن مشفرة، ومش بتظهر لحد.</p>
+  </div>
+
+  <div class="card hidden" id="doneCard">
+    <div class="success">
+      <div class="big">🎉</div>
+      <b>اتفعّل حساب الأدمن بنجاح!</b><br>
+      كلمة سرك بقت بتاعتك إنتي بس، وإنتي المتحكمة في كل حاجة.
+      ادخلي المنصة وسجّلي دخول بإيميلك وكلمة سرك الجديدة من «حسابي».
+      <a class="btn" href="index.html">ادخلي المنصة 🛋️</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = /github\.io$/.test(location.hostname) ? 'https://abu-shahd-aman.vercel.app/api' : '/api';
+const val = id => document.getElementById(id).value.trim();
+function showMsg(t, ok) { const m = document.getElementById('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+async function claim() {
+  const code = val('code'), pw = val('pass'), pw2 = val('pass2');
+  if (!code) return showMsg('اكتبي كود التفعيل الأول');
+  if (!(pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw)))
+    return showMsg('كلمة السر لازم 8 على الأقل وفيها حروف وأرقام مع بعض');
+  if (pw !== pw2) return showMsg('كلمتين السر مش زي بعض، اتأكدي واكتبيهم تاني');
+  const btn = document.getElementById('goBtn'); btn.disabled = true; showMsg('بنفعّل حسابك…', true);
+  try {
+    const r = await fetch(API + '/admin/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, password: pw }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'السيرفر مش متاح دلوقتي، جرّبي تاني');
+    document.getElementById('claimCard').classList.add('hidden');
+    document.getElementById('doneCard').classList.remove('hidden');
+  } catch (e) { showMsg(e.message); btn.disabled = false; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
+</script>
+</body>
+</html>
