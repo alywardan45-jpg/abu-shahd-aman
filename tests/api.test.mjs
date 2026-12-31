@@ -3,6 +3,7 @@ process.env.JWT_SECRET = 'test-secret-not-for-production';
 process.env.SETUP_SECRET = 'setup-test';
 process.env.ADMIN_EMAIL = 'admin@example.com';
 process.env.ADMIN_PASSWORD = 'admin-pass-123';
+process.env.ADMIN_CLAIM_CODE = 'claim-test-code-2026';
 import { newDb } from 'pg-mem';
 import http from 'node:http';
 import { handle, setPool } from '../server/app.mjs';
@@ -136,6 +137,22 @@ r = await call('POST', '/auth/logout', {}, tokenA);
 ok(r.status === 200, 'logout');
 r = await call('GET', '/designs', null, tokenA);
 ok(r.status === 401, 'token revoked after logout');
+
+// ---- admin claim: owner sets her own password with one-time code ----
+r = await call('POST', '/admin/claim', { code: 'wrong-code', password: 'owner2026pass' });
+ok(r.status === 403, 'claim rejects wrong code (generic)');
+r = await call('POST', '/admin/claim', { code: 'claim-test-code-2026', password: 'abcdefgh' });
+ok(r.status === 400, 'claim rejects weak password (letters only)');
+r = await call('POST', '/admin/claim', { code: 'claim-test-code-2026', password: '12345678' });
+ok(r.status === 400, 'claim rejects weak password (digits only)');
+r = await call('POST', '/admin/claim', { code: 'claim-test-code-2026', password: 'owner2026pass' });
+ok(r.status === 200 && r.json.ok && !JSON.stringify(r.json).includes('owner2026pass'), 'claim sets owner password, never echoes it');
+r = await call('POST', '/auth/login', { email: 'admin@example.com', password: 'owner2026pass' });
+ok(r.status === 200 && r.json.user.role === 'admin', 'admin logs in with her own claimed password');
+r = await call('POST', '/admin/claim', { code: 'claim-test-code-2026', password: 'another2026pass' });
+ok(r.status === 403, 'claim code cannot be reused');
+r = await call('POST', '/auth/login', { email: 'admin@example.com', password: 'another2026pass' });
+ok(r.status === 401, 'reused-code password does not work');
 
 console.log(`\nALL ${pass} CHECKS PASSED`);
 server.close(); await pool.end();
