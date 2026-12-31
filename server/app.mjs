@@ -185,6 +185,38 @@ export async function handle(req, res) {
       return send(res, 200, { ok: true, admin: email }, origin);
     }
 
+    // Admin claim: the platform owner sets HER OWN admin password with a
+    // one-time code (ADMIN_CLAIM_CODE env). The code is marked used in the
+    // database after the first success and can never work again; the new
+    // password is only ever stored scrypt-hashed and never logged/returned.
+    if (route === '/admin/claim' && method === 'POST') {
+      const pw = String(body.password || '');
+      if (loginRateLimited(req, 'admin-claim'))
+        throw Object.assign(new Error('محاولات كتير، استني شوية وجرّبي تاني'), { status: 429 });
+      if (!strongPassword(pw))
+        throw Object.assign(new Error('كلمة السر لازم 8 على الأقل وفيها حروف وأرقام مع بعض'), { status: 400 });
+      const expected = process.env.ADMIN_CLAIM_CODE || '';
+      const given = clean(body.code, 100);
+      const generic = () => Object.assign(new Error('كود التفعيل مش صحيح أو استُخدم قبل كده'), { status: 403 });
+      if (!expected || !given) throw generic();
+      const a = crypto.createHash('sha256').update(given).digest();
+      const b = crypto.createHash('sha256').update(expected).digest();
+      if (!crypto.timingSafeEqual(a, b)) throw generic();
+      const hash = a.toString('hex');
+      const used = await p.query('SELECT code_hash FROM admin_claim_codes WHERE code_hash=$1', [hash]);
+      if (used.rows.length) throw generic();
+      const email = clean(process.env.ADMIN_EMAIL, 200).toLowerCase();
+      const r = email
+        ? await p.query("SELECT id,email FROM users WHERE email=$1 AND role='admin'", [email])
+        : await p.query("SELECT id,email FROM users WHERE role='admin' ORDER BY id LIMIT 1");
+      const adminRow = r.rows[0];
+      if (!adminRow) throw generic();
+      await p.query('INSERT INTO admin_claim_codes (code_hash) VALUES ($1)', [hash]);
+      await p.query('UPDATE users SET password_hash=$1, active=true WHERE id=$2', [hashPassword(pw), adminRow.id]);
+      await p.query('DELETE FROM sessions WHERE user_id=$1', [adminRow.id]);
+      return send(res, 200, { ok: true, admin: adminRow.email }, origin);
+    }
+
     if (route === '/auth/register' && method === 'POST') {
       const name = clean(body.name, 120), email = clean(body.email, 200).toLowerCase(),
         phone = clean(body.phone, 40), pw = String(body.password || '');
