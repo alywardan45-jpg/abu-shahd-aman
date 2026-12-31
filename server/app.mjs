@@ -144,7 +144,8 @@ function loginRateLimited(req, id) {
 export async function handle(req, res) {
   const origin = req.headers.origin;
   const url = new URL(req.url, 'http://x');
-  const route = url.pathname.replace(/^\/api/, '') || '/';
+  const qPath = url.searchParams.get('path');
+  const route = qPath ? '/' + qPath.replace(/^\/+/, '') : (url.pathname.replace(/^\/api/, '') || '/');
   const method = req.method;
   if (method === 'OPTIONS') return send(res, 204, {}, origin);
   // Abu Shahd's own voice (Hamed). Independent of the database and of any
