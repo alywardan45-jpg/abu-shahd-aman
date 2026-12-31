@@ -77,6 +77,10 @@ hr{border:0;border-top:3px dotted #cfe8e0;margin:34px 0}
 .chatcard{display:flex;gap:10px;background:#fff;border-radius:20px;padding:10px;box-shadow:0 4px 14px #21312f14;align-items:center;max-width:94%}
 .chatcard img{width:76px;height:60px;object-fit:cover;border-radius:14px}
 .chatcard b{display:block}
+.workcard img,.workcard video{cursor:zoom-in}
+.workcard video{width:100%;height:262px;object-fit:cover;border-radius:0 0 28px 28px;background:#123f3a}
+.modal .fullimg{width:100%;max-height:74vh;object-fit:contain;background:#123f3a}
+.modal video.fullvid{width:100%;max-height:74vh;background:#000}
 details{background:#fff;border-radius:24px;padding:16px 22px;margin:12px 0;box-shadow:0 8px 24px #21312f10;font-weight:600}
 summary{font-weight:900;cursor:pointer;color:#123f3a}
 .saveditem{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border-radius:22px;padding:14px 18px;margin:10px 0;box-shadow:0 8px 24px #21312f10}
@@ -116,9 +120,13 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <button onclick="filterGallery('كلاسيك',this)">👑 كلاسيك</button>
 <button onclick="filterGallery('مودرن',this)">✨ مودرن</button>
 <button onclick="filterGallery('new',this)">🆕 تصميمات جديدة</button>
+<button onclick="filterGallery('works',this)">📸 أعمال حقيقية</button>
 </div>
 <div class="grid" id="products"></div>
-<p class="note" style="margin-top:18px">دي تصميمات المعرض المعروضة حاليًا للاستلهام والتخصيص. صور أعمال المعرض الحقيقية هتتضاف هنا أول ما توصلنا، وكل تصميم يقدر يتنفذ ويتعدل على ذوقك ومقاسك.</p></section>
+<div id="worksBlock"><h3 style="font-size:30px;margin:42px 0 6px">📸 من أعمال المعرض الحقيقية</h3>
+<p class="sub">صور وفيديوهات حقيقية من شغل معرض أبو شهد وأمان: طقم صالون كلاسيك مدهّب بقماش مزخرف بيج وظهر كابيتونيه وخشب دهبي منحوت وترابيزات رخام. دوسي على أي صورة عشان تكبر.</p>
+<div class="grid" id="works"></div></div>
+<p class="note" style="margin-top:18px">دي تصميمات وأعمال المعرض المعروضة حاليًا للاستلهام والتخصيص، وكل تصميم يقدر يتنفذ ويتعدل على ذوقك ومقاسك. للاستفسار وعروض الأسعار تواصلي مع المعرض.</p></section>
 
 <section class="panel" id="studio">
 <h2>🎨 استوديو تصميم صالونك — Design Your Dream Sofa</h2>
@@ -252,12 +260,37 @@ const traders=[
 {n:'صالون النور الرمادي',c:'رمادي',s:'كبير',style:'مودرن',img:'assets/products/salon5.jpg',d:'راحة عائلية واسعة.'}]}];
 let T=0;
 let galleryFilter='all';
-function filterGallery(f,btn){galleryFilter=f;document.querySelectorAll('#galleryFilters button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');render()}
+function filterGallery(f,btn){galleryFilter=f;const wb=document.getElementById('worksBlock');if(wb)wb.style.display=(f==='all'||f==='كلاسيك'||f==='works')?'block':'none';if(f==='works'){document.querySelectorAll('#galleryFilters button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');document.getElementById('products').innerHTML='';return}document.querySelectorAll('#galleryFilters button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');render()}
 function render(){document.getElementById('brand').textContent=traders[T].name;
 document.documentElement.style.setProperty('--gold',traders[T].gold);
 document.getElementById('products').innerHTML=traders[T].products.map((p,i)=>({p,i})).filter(({p})=>galleryFilter==='all'||(galleryFilter==='new'?p.isNew:p.style===galleryFilter)).map(({p,i})=>`<article class="card"><img src="${p.img}" alt="${p.n}" onerror="this.src='assets/abu-shahd/half.jpg'"><div><h3>${p.n}</h3><p>${p.c} · ${p.s} · ${p.style}${p.isNew?' · 🆕 جديد':''}</p>
 <button onclick="detail(${i})">استفسري عن التصميم</button><button class="ghost" onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button>
 <button class="ghost" onclick="customize('${p.n}')">خصصي تصميمك</button></div></article>`).join('')}
+const works=[
+{n:'كنبة صالون كلاسيك مدهّبة كبيرة',img:'assets/works/classic-sofa-large.jpg',d:'من أعمال المعرض الحقيقية: كنبة كلاسيك بخشب دهبي منحوت، ظهر كابيتونيه وقماش مزخرف بيج.'},
+{n:'كنبة صالون كلاسيك مدهّبة',img:'assets/works/classic-sofa.jpg',d:'من أعمال المعرض الحقيقية: كنبة كلاسيك مدهّبة بقماش مزخرف بيج ومخدات متناسقة.'},
+{n:'كنبة صالون كلاسيك صغيرة',img:'assets/works/classic-sofa-small.jpg',d:'من أعمال المعرض الحقيقية: كنبة كلاسيك صغيرة بخشب دهبي منحوت وقماش مزخرف بيج.'},
+{n:'فوتيه كلاسيك مدهّب',img:'assets/works/classic-armchair.jpg',d:'من أعمال المعرض الحقيقية: فوتيه كلاسيك بظهر كابيتونيه وخشب دهبي منحوت وقماش مزخرف بيج.'},
+{n:'فوتيه كلاسيك مدهّب بمخدة',img:'assets/works/classic-armchair-pillow.jpg',d:'من أعمال المعرض الحقيقية: فوتيه كلاسيك مدهّب مع مخدة متناسقة وقماش مزخرف بيج.'},
+{n:'كراسي منحوتة مدهّبة',img:'assets/works/carved-chairs.jpg',d:'من أعمال المعرض الحقيقية: كراسي بظهر خشب دهبي منحوت بنقوش نباتية وقماش مزخرف بيج.'},
+{n:'ترابيزة رخام كلاسيك',img:'assets/works/marble-table.jpg',d:'من أعمال المعرض الحقيقية: ترابيزة بسطح رخام وقاعدة خشب دهبي منحوتة.'},
+{n:'فوتيه وترابيزة جانبية رخام',img:'assets/works/armchair-side-table.jpg',d:'من أعمال المعرض الحقيقية: فوتيه كلاسيك مدهّب جنب ترابيزة جانبية بسطح رخام.'},
+{n:'فيديو من داخل المعرض',vid:'assets/works/showroom-tour-1.mp4',img:'assets/works/showroom-tour-1-poster.jpg',d:'فيديو حقيقي من داخل معرض أبو شهد وأمان لطقم الصالون الكلاسيك المدهّب.'},
+{n:'أبو شهد بيعرّفك بالمعرض',vid:'assets/works/showroom-tour-2.mp4',img:'assets/works/showroom-tour-2-poster.jpg',d:'فيديو حقيقي من معرض أبو شهد وأمان في صفاقس، تونس.'}];
+function renderWorks(){const el=document.getElementById('works');if(!el)return;
+el.innerHTML=works.map((w,i)=>`<article class="card workcard">${w.vid?`<video src="${w.vid}" poster="${w.img}" controls preload="metadata" playsinline></video>`:`<img src="${w.img}" alt="${w.n}" loading="lazy" onclick="openWork(${i})">`}<div><h3>${w.n}</h3><p>كلاسيك · من أعمال المعرض الحقيقية 📸</p>
+<button onclick="openWork(${i})">${w.vid?'شوفي الفيديو 🎬':'كبّري الصورة 🔍'}</button><button class="ghost" onclick="quoteReq('${w.n}')">اطلبي عرض سعر</button>
+<button class="ghost" onclick="customize('${w.n}')">خصصي تصميمك</button></div></article>`).join('')}
+function openWork(i){const w=works[i];const m=document.getElementById('modal');
+document.getElementById('modalBody').innerHTML=`${w.vid?`<video class="fullvid" src="${w.vid}" poster="${w.img}" controls autoplay playsinline></video>`:`<img class="fullimg" src="${w.img}" alt="${w.n}">`}<div style="padding:20px"><h2>${w.n}</h2><p>${w.d}</p><p>كلاسيك · من أعمال المعرض الحقيقية 📸</p>
+<button onclick="quoteReq('${w.n}')">اطلبي عرض سعر</button>
+<a href="https://wa.me/?text=${encodeURIComponent('عايزة أستفسر عن '+w.n+' من أعمال معرض أبو شهد وأمان')}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
+<button class="ghost" onclick="customize('${w.n}')">خصصي تصميمك 🎨</button>
+<button class="ghost" onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
+function sayWorks(){works.slice(0,3).forEach((w,i)=>{const d=document.createElement('div');d.className='chatcard';
+d.innerHTML=`<img src="${w.img}" alt="${w.n}"><div><b>${w.n}</b><small>كلاسيك · من أعمال المعرض الحقيقية 📸</small><br>
+<button onclick="openWork(${i})">شوفيها 🔍</button><button class="ghost" onclick="quoteReq('${w.n}')">اطلبي عرض سعر</button></div>`;
+document.getElementById('msgs').append(d);d.scrollIntoView()})}
 function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا شهد، أساعدك تختاري أو تصممي صالونك؟','welcome')}
 function detail(i){const p=traders[T].products[i];const m=document.getElementById('modal');
 document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p>${p.c} · ${p.s} · ${p.style}</p>
@@ -332,9 +365,11 @@ if(/ثنائي|2d|تو دي/i.test(q)){showTab('d2');document.getElementById('st
 if(/ثلاثي|3d|ثري دي/i.test(q)){showTab('d3');document.getElementById('studio').scrollIntoView();say('ده التصميم 3D 🧊 لفّيه وشوفيه من كل الزوايا.','welcome');return}
 if(/جديد|جديدة|أحدث|احدث/.test(q)){filterGallery('new');document.getElementById('collections').scrollIntoView();
 const news=traders[T].products.filter(p=>p.isNew);say(dialect==='tn'?'هاذم أحدث تصميماتنا 🆕 شوفهم وقولي شنوة عجبك.':'دي أحدث تصميماتنا 🆕 شوفيها وقوليلي عجبك إيه.','welcome');sayCards(news);return}
+if(/أعمال|اعمال|شغل|حقيقي|حقيقية|صور المعرض|فيديو/.test(q)){filterGallery('works');document.getElementById('collections').scrollIntoView();
+say(dialect==='tn'?'هاذم صور وفيديوهات حقيقية من شغل المعرض 📸 طقم صالون كلاسيك مدهّب بقماش مزخرف بيج، شوفهم وقولي شنوة عجبك.':'دي صور وفيديوهات حقيقية من شغل المعرض 📸 طقم صالون كلاسيك مدهّب بقماش مزخرف بيج وترابيزات رخام، شوفيهم وقوليلي عجبك إيه.','welcome');sayWorks();return}
 if(/كلاسيك|مودرن/.test(q)&&/شوف|عرض|وريني|عندكم|فيه|أشوف|اشوف|عايز|عايزة|نحب|نلوج/.test(q)){const st=q.includes('كلاسيك')?'كلاسيك':'مودرن';filterGallery(st);
 const list2=traders[T].products.filter(p=>p.style===st);
-say(dialect==='tn'?'طبعًا يا غالي، عندنا تصميمات '+st+' مميزة، شوف معايا بعض تصميمات المعرض.':'طبعًا يا غالي، عندنا تصميمات '+st+' مميزة، شوفي معايا بعض تصميمات المعرض.','welcome');sayCards(list2);
+say(dialect==='tn'?'طبعًا يا غالي، عندنا تصميمات '+st+' مميزة، شوف معايا بعض تصميمات المعرض.':'طبعًا يا غالي، عندنا تصميمات '+st+' مميزة، شوفي معايا بعض تصميمات المعرض.','welcome');sayCards(list2);if(st==='كلاسيك')sayWorks();
 document.getElementById('collections').scrollIntoView();return}
 let list=[...traders[T].products];
 for(const c of['بيج','ذهبي','أخضر','زمردي','كحلي','وردي','رمادي','عنابي'])if(q.includes(c))list=list.filter(p=>p.c.includes(c));
@@ -827,5 +862,5 @@ function skipWelcome(){closeWelcome()}
 (function(){syncWelcomeBtn();syncChatBtns();
 if(localStorage.getItem('abu-welcome-hide')!=='1'&&!sessionStorage.getItem('abu-welcome-seen'))
 document.getElementById('welcome').classList.add('open')})();
-render();draw2d();renderRequests();renderSaved();if(location.hash.includes('3d'))showTab('d3');try{document.getElementById('styleSel').value=design.style;document.getElementById('pattern').value=design.pattern||'plain';document.getElementById('pillowC').value=design.pillow||'#aeb6c2';document.getElementById('fabric').value=design.fabric;document.getElementById('wood').value=design.wood}catch(e){}
+render();renderWorks();draw2d();renderRequests();renderSaved();if(location.hash.includes('3d'))showTab('d3');try{document.getElementById('styleSel').value=design.style;document.getElementById('pattern').value=design.pattern||'plain';document.getElementById('pillowC').value=design.pillow||'#aeb6c2';document.getElementById('fabric').value=design.fabric;document.getElementById('wood').value=design.wood}catch(e){}
 </script></body></html>
