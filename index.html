@@ -209,11 +209,11 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <p class="note">ملحوظة تقنية للإدارة: تحويل الصور إلى نماذج 3D فوتوغرامترية كاملة يحتاج خدمة خارجية مثل Meshy أو Tripo API (مفتاح مدفوع) — غير مربوطة حاليًا، والمتاح الآن تحليل ألوان حقيقي + بناء تصور 3D قابل للتعديل.</p>
 </section>
 <section class="panel" id="saved"><h2>💾 تصميماتي المحفوظة</h2>
-<p>تصميماتك اللي حفظتيها من الاستوديو بتفضل هنا على جهازك، تقدري ترجعيلها وتعدليها أو تبعتيها للمعرض.</p>
+<p>تصميماتك اللي حفظتيها من الاستوديو بتفضل هنا، ولو عندك حساب بتتحفظ على المنصة وتفتحيها من أي جهاز.</p>
 <div id="savedList"></div></section>
 
 <section class="panel" id="inquiries"><h2>📩 الاستفسارات والطلبات</h2>
-<p>طلباتك واستفساراتك اللي بعتّيها من المنصة محفوظة هنا على جهازك للمتابعة، والمعرض بيرد عليكي على رقم التواصل اللي سيبتيه.</p>
+<p>طلباتك واستفساراتك اللي بعتّيها من المنصة بتوصل للمعرض وبتتابعي حالتها هنا لو عندك حساب، والمعرض بيرد عليكي على رقم التواصل اللي سيبتيه.</p>
 <div id="myRequests"></div></section>
 
 <section class="block" id="faq"><div class="eyebrow">FAQ</div><h2 class="title">الأسئلة الشائعة ❓</h2>
@@ -234,6 +234,11 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <button onclick="openChat()">اسأل أبو شهد 🌷</button></div></section>
 </main>
 <footer id="contact"><div class="brand">Abu Shahd &amp; Aman</div><p>صالونات تُصمم وتُصنع بحب — للاستفسار وطلب عرض سعر تواصلي مع المعرض.</p>
+<p style="font-size:20px;font-weight:bold" dir="ltr">+216 58 134 959<br>+216 54 588 144</p>
+<a href="tel:+21658134959"><button>📞 اتصلي بالمعرض</button></a>
+<a href="https://wa.me/21658134959?text=%D8%A3%D9%87%D9%84%D9%8B%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B5%D8%A7%D9%84%D9%88%D9%86%20%D9%85%D9%86%20%D9%85%D8%B9%D8%B1%D8%B6%20%D8%A3%D8%A8%D9%88%20%D8%B4%D9%87%D8%AF%20%D9%88%D8%A3%D9%85%D8%A7%D9%86" target="_blank"><button>💬 واتساب المعرض</button></a>
+<a href="tel:+21654588144"><button>📞 الرقم التاني</button></a>
+<a href="https://wa.me/21654588144" target="_blank"><button>💬 واتساب الرقم التاني</button></a>
 <button onclick="openChat()">تواصلي مع المعرض 💬</button></footer>
 
 <img class="abuBtn" id="abuBtn" src="assets/abu-shahd/icon.jpg" alt="أبو شهد" onclick="openChat()">
@@ -320,7 +325,7 @@ el.innerHTML=works.map((w,i)=>`<article class="card workcard">${w.vid?`<video sr
 function openWork(i){const w=works[i];const m=document.getElementById('modal');
 document.getElementById('modalBody').innerHTML=`${w.vid?`<video class="fullvid" src="${w.vid}" poster="${w.img}" controls autoplay playsinline></video>`:`<img class="fullimg" src="${w.img}" alt="${w.n}">`}<div style="padding:20px"><h2>${w.n}</h2><p>${w.d}</p><p>كلاسيك · من أعمال المعرض الحقيقية 📸</p>
 <button onclick="quoteReq('${w.n}')">اطلبي عرض سعر</button>
-<a href="https://wa.me/?text=${encodeURIComponent('عايزة أستفسر عن '+w.n+' من أعمال معرض أبو شهد وأمان')}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
+<a href="https://wa.me/21658134959?text=${encodeURIComponent('عايزة أستفسر عن '+w.n+' من أعمال معرض أبو شهد وأمان')}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
 <button class="ghost" onclick="customize('${w.n}')">خصصي تصميمك 🎨</button>
 <button class="ghost" onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
 function sayWorks(){[...works].sort(()=>Math.random()-.5).slice(0,3).forEach(w=>{const i=works.indexOf(w);const d=document.createElement('div');d.className='chatcard';
@@ -331,7 +336,7 @@ function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].n
 function detail(i){const p=traders[T].products[i];const m=document.getElementById('modal');
 document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p>${p.c} · ${p.s} · ${p.style}</p>
 <button onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button>
-<a href="https://wa.me/?text=${encodeURIComponent('عايزة أستفسر عن '+p.n+' من '+traders[T].name)}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
+<a href="https://wa.me/21658134959?text=${encodeURIComponent('عايزة أستفسر عن '+p.n+' من '+traders[T].name)}" target="_blank"><button>تواصلي مع المعرض 💬</button></a>
 <button class="ghost" onclick="customize('${p.n}')">خصصي تصميمك 🎨</button>
 <button class="ghost" onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
 function quoteReq(n){openChat();say('طلب عرض السعر لـ«'+n+'» وصل 🌷 المعرض هيتواصل معاكي بالسعر الرسمي. سيبي اسمك ورقمك في قسم إرسال التصميم أو كلمينا واتساب.','success');document.getElementById('modal').classList.remove('open')}
@@ -459,7 +464,7 @@ if(!name||!phone){alert('اكتبي اسمك ورقم التواصل عشان ا
 const req={name,phone,notes,color:design.color,seats:design.seats,wood:design.wood,fabric:design.fabric,style:design.style,pieces:pieces.length,at:new Date().toLocaleString('ar-EG')};
 const all=JSON.parse((localStorage.getItem('abu-requests')||localStorage.getItem('shahd-requests'))||'[]');all.push(req);localStorage.setItem('abu-requests',JSON.stringify(all));
 const txt=`طلب تصميم صالون من ${name}\nرقم التواصل: ${phone}\nعدد المقاعد: ${design.seats}\nلون القماش: ${design.color}\nالخامة: ${design.fabric}\nلون الخشب: ${design.wood}\nالستايل: ${design.style}\nملاحظات: ${notes||'—'}\nأطلب عرض سعر رسمي من أبو شهد وأمان.`;
-document.getElementById('sendResult').innerHTML=`<p class="note">وصل طلبك للمعرض ✅ <a target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt)}">ابعتبه واتساب كمان 💬</a> وحمّلي صورة تصميمك من أزرار التصدير.</p>`;
+document.getElementById('sendResult').innerHTML=`<p class="note">وصل طلبك للمعرض ✅ <a target="_blank" href="https://wa.me/21658134959?text=${encodeURIComponent(txt)}">ابعتبه واتساب كمان 💬</a> وحمّلي صورة تصميمك من أزرار التصدير.</p>`;
 say('وصل تصميمك لأبو شهد وأمان ✅ هنراجعه ونرد عليكي بعرض السعر الرسمي.','success');renderRequests()}
 function renderRequests(){const all=JSON.parse((localStorage.getItem('abu-requests')||localStorage.getItem('shahd-requests'))||'[]');
 const html=all.length?all.map(r=>`<p>🛋️ <b>${r.name}</b> (${r.phone}) — ${r.seats} مقاعد، ${r.style}، ${r.fabric}، لون ${r.color} — ${r.at}${r.notes?' — '+r.notes:''}</p>`).join(''):'<p class="note">لا توجد طلبات بعد. ابعتي تصميمك من الاستوديو وهيظهر هنا للمتابعة 📩</p>';
@@ -918,4 +923,4 @@ function skipWelcome(){closeWelcome()}
 if(localStorage.getItem('abu-welcome-hide')!=='1'&&!sessionStorage.getItem('abu-welcome-seen'))
 document.getElementById('welcome').classList.add('open')})();
 render();renderWorks();draw2d();renderRequests();renderSaved();if(location.hash.includes('3d'))showTab('d3');try{document.getElementById('styleSel').value=design.style;document.getElementById('pattern').value=design.pattern||'plain';document.getElementById('pillowC').value=design.pillow||'#aeb6c2';document.getElementById('fabric').value=design.fabric;document.getElementById('wood').value=design.wood}catch(e){}
-</script></body></html>
+</script><script src="assets/account.js"></script></body></html>
