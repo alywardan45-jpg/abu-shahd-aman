@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handleTts, HAMED_VOICE } from './tts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
-  'https://alywardan45-jpg.github.io,http://localhost:3000,http://127.0.0.1:3000')
+  'https://alywardan45-jpg.github.io,https://abu-shahd-aman.vercel.app,http://localhost:3000,http://127.0.0.1:3000')
   .split(',').map(s => s.trim()).filter(Boolean);
 
 let pool = null;
@@ -96,6 +97,28 @@ async function readBody(req) {
   for await (const chunk of req) { raw += chunk; if (raw.length > 1_000_000) break; }
   try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
 }
+function sendAudio(res, buffer, cacheState, origin) {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'audio/mpeg');
+  res.setHeader('Content-Length', buffer.length);
+  res.setHeader('X-Voice-Name', HAMED_VOICE);
+  res.setHeader('X-Cache', cacheState);
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Expose-Headers', 'X-Voice-Name, X-Cache');
+  }
+  res.end(buffer);
+}
+// Simple per-IP rate limit for the voice endpoint (60 requests/minute).
+const ttsHits = new Map();
+function ttsRateLimited(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+  const now = Date.now();
+  const hits = (ttsHits.get(ip) || []).filter(t => now - t < 60_000);
+  hits.push(now);
+  ttsHits.set(ip, hits);
+  return hits.length > 60;
+}
 const clean = (v, max = 300) => String(v ?? '').trim().slice(0, max);
 const pubUser = u => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, trader_id: u.trader_id });
 
@@ -105,6 +128,15 @@ export async function handle(req, res) {
   const route = url.pathname.replace(/^\/api/, '') || '/';
   const method = req.method;
   if (method === 'OPTIONS') return send(res, 204, {}, origin);
+  // Abu Shahd's own voice (Hamed). Independent of the database and of any
+  // other platform, so the assistant keeps speaking even if the DB is down.
+  if (route === '/tts' && method === 'POST') {
+    if (ttsRateLimited(req)) return send(res, 429, { error: 'طلبات صوت كتير، استني لحظة وجرّبي تاني' }, origin);
+    const body = await readBody(req);
+    return handleTts(body,
+      (status, obj) => send(res, status, obj, origin),
+      (buffer, cacheState) => sendAudio(res, buffer, cacheState, origin));
+  }
   try {
     await ensureSchema();
     const p = await db();
