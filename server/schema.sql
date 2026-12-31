@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   trader_id INTEGER REFERENCES traders(id),
   name TEXT NOT NULL,
-  email TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE,
   phone TEXT DEFAULT '',
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','trader','admin')),
@@ -61,3 +61,14 @@ CREATE INDEX IF NOT EXISTS idx_inquiries_trader ON inquiries(trader_id, status);
 CREATE INDEX IF NOT EXISTS idx_works_trader ON works(trader_id, active);
 INSERT INTO traders (slug, name) VALUES ('abu-shahd-aman','معرض أبو شهد وأمان')
 ON CONFLICT (slug) DO NOTHING;
+
+-- Trader login (phone + own password, or Google) — idempotent migration
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT true;
+ALTER TABLE traders ADD COLUMN IF NOT EXISTS owner_phones TEXT DEFAULT '';
+ALTER TABLE traders ADD COLUMN IF NOT EXISTS invite_code_hash TEXT;
+ALTER TABLE traders ADD COLUMN IF NOT EXISTS invite_expires_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone ON users(phone) WHERE phone <> '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL;
+UPDATE traders SET owner_phones='+21658134959,+21654588144'
+  WHERE slug='abu-shahd-aman' AND (owner_phones='' OR owner_phones IS NULL);
