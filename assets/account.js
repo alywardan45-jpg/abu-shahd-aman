@@ -125,8 +125,14 @@
       let tradersHtml = '';
       if (me.role === 'admin') {
         const { traders } = await api('/admin/traders');
-        tradersHtml = `<h3>🏪 التجار (كل تاجر منصته لوحده)</h3><table><tr><th>التاجر</th><th>الرابط المختصر</th><th>طلبات</th><th>مستخدمين</th></tr>` +
-          traders.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.slug)}</td><td>${t.inquiries}</td><td>${t.users}</td></tr>`).join('') + `</table>
+        const { users: staffUsers } = await api('/admin/users');
+        tradersHtml = `<h3>🏪 التجار (كل تاجر منصته لوحده، وإنتي المتحكمة)</h3><table><tr><th>التاجر</th><th>الرابط المختصر</th><th>طلبات</th><th>مستخدمين</th><th>دخول التاجر</th></tr>` +
+          traders.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.slug)}</td><td>${t.inquiries}</td><td>${t.users}</td>
+            <td><button class="ghost" onclick="abuTraderInvite(${t.id})">${t.has_invite ? 'كود تفعيل جديد 🔑' : 'اعملي كود تفعيل 🔑'}</button></td></tr>`).join('') + `</table>
+          <p class="note">لينك دخول التاجر اللي تبعتيه له: <b>${location.origin}${location.pathname.replace(/[^/]*$/, '')}trader.html</b> — ومعاه كود التفعيل، وهو يختار كلمة سره بنفسه أول مرة.</p>
+          <h3>🔐 حسابات التجار</h3>` +
+          (staffUsers.filter(u => u.role === 'trader').map(u => `<p>🛋️ ${esc(u.name)} (${esc(u.phone || u.email || '')}) — ${u.active === false ? 'موقوف ⛔' : 'شغال ✅'}
+            <button class="ghost" onclick="abuSetTraderActive(${u.id},${u.active === false})">${u.active === false ? 'شغّليه' : 'وقّفيه'}</button></p>`).join('') || '<p class="note">لا يوجد حساب تاجر متفعل بعد.</p>') + `
           <div class="controls"><input id="newTraderName" placeholder="اسم معرض جديد"><input id="newTraderSlug" placeholder="رابط مختصر بالإنجليزي">
           <button onclick="abuAddTrader()">إضافة تاجر</button></div>`;
       }
@@ -148,6 +154,17 @@
   window.abuSetStatus = async (id, status) => { try { await api('/admin/inquiries/' + id, { method: 'PATCH', body: JSON.stringify({ status }) }); } catch (e) { alert(e.message); } };
   window.abuAddWork = async () => {
     try { await api('/admin/works', { method: 'POST', body: JSON.stringify({ title: accVal('workTitle'), image_url: accVal('workImg'), category: accVal('workCat') || 'كلاسيك' }) }); alert('اتضاف العمل ✅'); }
+    catch (e) { alert(e.message); }
+  };
+  window.abuTraderInvite = async id => {
+    try {
+      const j = await api('/admin/traders/' + id + '/invite', { method: 'POST', body: '{}' });
+      prompt('كود تفعيل التاجر (بيظهر مرة واحدة، صالح 7 أيام). ابعتيه له مع لينك trader.html:', j.invite_code);
+      toggleAdmin(); toggleAdmin();
+    } catch (e) { alert(e.message); }
+  };
+  window.abuSetTraderActive = async (id, active) => {
+    try { await api('/admin/users/' + id, { method: 'PATCH', body: JSON.stringify({ active }) }); toggleAdmin(); toggleAdmin(); }
     catch (e) { alert(e.message); }
   };
   window.abuAddTrader = async () => {
