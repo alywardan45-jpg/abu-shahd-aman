@@ -42,20 +42,20 @@
 
     <div id="loginBox">
       <label>رقم التليفون</label>
-      <input id="loginPhone" type="tel" inputmode="tel" placeholder="+216 58 134 959" autocomplete="username">
+      <input id="loginPhone" name="trader-phone" type="tel" inputmode="tel" placeholder="رقم تليفون صاحب المعرض" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <label>كلمة السر</label>
-      <input id="loginPass" type="password" placeholder="كلمة السر بتاعتك" autocomplete="current-password">
+      <input id="loginPass" name="trader-password" type="password" placeholder="كلمة السر بتاعتك" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <button class="main" onclick="traderLogin()">ادخل لوحتك 🔐</button>
     </div>
 
     <div id="firstBox" class="hidden">
       <p class="note" style="text-align:right">أهلًا بيك يا أبو شهد 🌷 أول مرة بس: اكتب رقم تليفونك وكود التفعيل اللي وصلك، واختار كلمة سرك بنفسك.</p>
       <label>رقم التليفون</label>
-      <input id="regPhone" type="tel" inputmode="tel" placeholder="+216 58 134 959" autocomplete="username">
+      <input id="regPhone" name="trader-activation-phone" type="tel" inputmode="tel" placeholder="رقم تليفون صاحب المعرض" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <label>كود التفعيل</label>
-      <input id="regCode" placeholder="الكود اللي وصلّك" autocomplete="one-time-code">
+      <input id="regCode" name="trader-activation-code" placeholder="الكود اللي وصلّك" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <label>اختار كلمة سرك (8 على الأقل، حروف وأرقام مع بعض)</label>
-      <input id="regPass" type="password" placeholder="مثال: salon2026" autocomplete="new-password">
+      <input id="regPass" name="trader-new-password" type="password" placeholder="اختار كلمة سرك" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
       <button class="main" onclick="traderRegister()">فعّل حسابي وادخل ✅</button>
     </div>
 
@@ -82,6 +82,10 @@ const STATUS = { new:'جديد 🆕', contacted:'تم التواصل 📞', quot
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let token = localStorage.getItem('abu-token') || '';
 let me = JSON.parse(localStorage.getItem('abu-user') || 'null');
+/* Privacy: never keep phone/email/password on this page — session token only,
+   plus name/role for the greeting. Rewrite any older stored copy sanitized. */
+if (me) { me = { name: me.name || '', role: me.role || '' }; localStorage.setItem('abu-user', JSON.stringify(me)); }
+function clearAuthFields() { ['loginPhone','loginPass','regPhone','regCode','regPass'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); }
 
 async function api(path, opts = {}) {
   const r = await fetch(API + path, { ...opts, headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) } });
@@ -99,8 +103,9 @@ function showTab(t) {
 }
 const val = id => document.getElementById(id).value.trim();
 function setSession(j) {
-  token = j.token; me = j.user;
+  token = j.token; me = { name: j.user?.name || '', role: j.user?.role || '' };
   localStorage.setItem('abu-token', token); localStorage.setItem('abu-user', JSON.stringify(me));
+  clearAuthFields();
   openDash();
 }
 async function traderLogin() {
@@ -115,7 +120,7 @@ async function traderRegister() {
 }
 async function traderLogout() {
   try { await api('/auth/logout', { method:'POST', body:'{}' }); } catch (e) {}
-  token = ''; me = null; localStorage.removeItem('abu-token'); localStorage.removeItem('abu-user');
+  token = ''; me = null; localStorage.removeItem('abu-token'); localStorage.removeItem('abu-user'); clearAuthFields();
   document.getElementById('dashCard').classList.add('hidden');
   document.getElementById('authCard').classList.remove('hidden');
 }
@@ -163,7 +168,7 @@ api('/auth/config').then(cfg => {
 
 /* Already signed in as this showroom's owner? Go straight to the dashboard. */
 if (token && me && me.role === 'trader') {
-  api('/auth/me').then(j => { me = j.user; openDash(); }).catch(() => {});
+  api('/auth/me').then(j => { me = { name: j.user?.name || '', role: j.user?.role || '' }; localStorage.setItem('abu-user', JSON.stringify(me)); openDash(); }).catch(() => {});
 }
 </script>
 </body>
