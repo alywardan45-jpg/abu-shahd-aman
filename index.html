@@ -37,7 +37,6 @@ h2.title{font-size:clamp(32px,5vw,50px);text-align:center;margin:12px 0 8px}
 .panel{background:linear-gradient(160deg,#e7f8f3,#fff);padding:clamp(26px,4vw,52px);border-radius:40px;margin:64px 0;box-shadow:0 24px 60px #0f766e1c;border:3px solid #fff}
 .panel h2{font-size:clamp(28px,4.5vw,42px);margin-top:0}
 #analyze{background:linear-gradient(160deg,#f3eaf6,#fff)}
-#admin{background:linear-gradient(160deg,#fff3df,#fff)}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.tabs button{font-size:17px;padding:13px 26px}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
 canvas.stage{width:100%;max-width:820px;border:3px solid #cfe8e0;border-radius:28px;background:#fffdf7;touch-action:none}
@@ -208,10 +207,9 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <audio id="welcomeAudio" src="assets/audio/welcome-hamed.mp3" preload="auto"></audio>
 </div></div>
 <header><div class="brand"><b id="brand">أبو شهد وأمان</b> · SMART SALON</div><nav><a href="#collections">معرض الأعمال</a><a href="#studio">استوديو التصميم</a><a href="#saved">تصميماتي المحفوظة</a><a href="#faq">الأسئلة الشائعة</a><a href="#about">عن المعرض</a><a href="#contact">تواصل</a></nav>
-<div><select id="trader" onchange="setTrader(this.value)"><option value="0">معرض أبو شهد وأمان</option><option value="1">معرض النور للأثاث (تاجر تجريبي)</option></select>
-<button onclick="document.getElementById('studio').scrollIntoView()">استوديو التصميم 🎨</button>
+<div><button onclick="document.getElementById('studio').scrollIntoView()">استوديو التصميم 🎨</button>
 <a href="trader.html"><button>دخول صاحب المعرض 🔐</button></a>
-<button onclick="toggleAdmin()">لوحة التحكم الرئيسية</button></div></header>
+</div></header>
 
 <section class="hero"><div class="reveal"><div class="abuChar abuChar--hero"  data-avatar data-state="idle" role="img" aria-label="أبو شهد، المساعد الصوتي للمعرض"><div class="charInner"><img class="av-base" src="assets/abu-shahd/cutout.png" alt=""><img class="av-jaw" src="assets/abu-shahd/cutout.png" alt="" aria-hidden="true"><img class="av-eye av-eye-a" src="assets/abu-shahd/cutout.png" alt="" aria-hidden="true"><img class="av-eye av-eye-b" src="assets/abu-shahd/cutout.png" alt="" aria-hidden="true"></div><span class="av-badge" aria-hidden="true"></span></div><div class="kicker">ABU SHAHD &amp; AMAN · SMART SALON</div><h1>صالونات تليق ببيتك 🛋️</h1><p>اختاري تصميمًا جاهزًا، أو صممي صالونك بنفسك في الاستوديو، وأبو شهد معاكي خطوة بخطوة.</p>
 <button onclick="openChat()">كلم أبو شهد 💬</button> <a href="trader.html"><button>دخول صاحب المعرض 🔐</button></a> <button onclick="document.getElementById('studio').scrollIntoView()">صممي صالونك 🎨</button></div></section>
@@ -302,16 +300,6 @@ summary{font-weight:900;cursor:pointer;color:#123f3a}
 <h2>📷 تحليل صورة الغرفة</h2><p>ارفعي صورة غرفتك، وأبو شهد هيحلل ألوانها وترشح صالونات تناسبها.</p>
 <input type="file" accept="image/*" id="room"><div id="analysis" style="margin-top:14px"></div></section>
 
-<section id="admin" style="display:none" class="panel"><h2>👑 لوحة التحكم الرئيسية — كل التجار (تجريبية)</h2>
-<p>كل تاجر منصته لوحده، وانتى شايفة الكل. دي لوحة تجريبية محلية للعرض، وحسابات التجار والعملاء الحقيقية بباك إند دي مرحلة جاية.</p>
-<table><tr><th>التاجر</th><th>المنصة</th><th>الحالة</th></tr>
-<tr><td>أبو شهد وأمان</td><td>الأساسية</td><td>نشط</td></tr>
-<tr><td>معرض النور للأثاث</td><td>نسخة خاصة باسمه وألوانه</td><td>تجريبي</td></tr></table>
-<h3>إعدادات الأسعار والعملة</h3>
-<p class="note"><label><input type="checkbox" disabled> تفعيل عرض الأسعار</label> — معطّل تمامًا حاليًا. يتفعل فقط بعد إدخال الدولة والعملة الرسمية وبيانات الأسعار المعتمدة من الإدارة.</p>
-<h3>طلبات التصميم الواردة</h3><div id="requests"><p>لا توجد طلبات بعد.</p></div>
-<p class="note">ملحوظة تقنية للإدارة: تحويل الصور إلى نماذج 3D فوتوغرامترية كاملة يحتاج خدمة خارجية مثل Meshy أو Tripo API (مفتاح مدفوع) — غير مربوطة حاليًا، والمتاح الآن تحليل ألوان حقيقي + بناء تصور 3D قابل للتعديل.</p>
-</section>
 <section class="panel" id="saved"><h2>💾 تصميماتي المحفوظة</h2>
 <p>تصميماتك اللي حفظتيها من الاستوديو بتفضل هنا، ولو عندك حساب بتتحفظ على المنصة وتفتحيها من أي جهاز.</p>
 <div id="savedList"></div></section>
@@ -362,11 +350,7 @@ const traders=[
 {n:'صالون الليالي',c:'كحلي',s:'كبير',style:'كلاسيك',img:'assets/products/salon3.jpg',d:'حضور فخم وتفاصيل ذهبية.'},
 {n:'صالون الوردة',c:'وردي',s:'صغير',style:'مودرن',img:'assets/products/salon4.jpg',d:'خفيف وأنيق للشقق الصغيرة.'},
 {n:'صالون الرماد',c:'رمادي',s:'متوسط',style:'مودرن',img:'assets/products/salon5.jpg',d:'عملي وسهل التنسيق.'},
-{n:'صالون العنابي الملكي',c:'عنابي',s:'كبير',style:'كلاسيك',isNew:1,img:'assets/products/salon6.jpg',d:'قطعة مركزية فاخرة.'}]},
-{name:'معرض النور للأثاث',gold:'#8b5e83',products:[
-{n:'صالون النور الأزرق',c:'كحلي',s:'متوسط',style:'مودرن',img:'assets/products/salon3.jpg',d:'تشكيلة معرض النور الخاصة.'},
-{n:'صالون النور البيج',c:'بيج وذهبي',s:'صغير',style:'كلاسيك',isNew:1,img:'assets/products/salon1.jpg',d:'مناسب للمساحات الصغيرة.'},
-{n:'صالون النور الرمادي',c:'رمادي',s:'كبير',style:'مودرن',img:'assets/products/salon5.jpg',d:'راحة عائلية واسعة.'}]}];
+{n:'صالون العنابي الملكي',c:'عنابي',s:'كبير',style:'كلاسيك',isNew:1,img:'assets/products/salon6.jpg',d:'قطعة مركزية فاخرة.'}]}];
 let T=0;
 let galleryFilter='all';
 function filterGallery(f,btn){galleryFilter=f;const wb=document.getElementById('worksBlock');if(wb)wb.style.display=(f==='all'||f==='كلاسيك'||f==='works')?'block':'none';if(f==='works'){document.querySelectorAll('#galleryFilters button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');document.getElementById('products').innerHTML='';return}document.querySelectorAll('#galleryFilters button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');render()}
@@ -435,7 +419,6 @@ function sayWorks(){[...works].sort(()=>Math.random()-.5).slice(0,3).forEach(w=>
 d.innerHTML=`<img src="${w.img}" alt="${w.n}"><div><b>${w.n}</b><small>كلاسيك · من أعمال المعرض الحقيقية 📸</small><br>
 <button onclick="openWork(${i})">شوفيها 🔍</button><button class="ghost" onclick="quoteReq('${w.n}')">اطلبي عرض سعر</button></div>`;
 document.getElementById('msgs').append(d);d.scrollIntoView()})}
-function setTrader(v){T=+v;render();say('أهلًا بيكي في '+traders[T].name+' 🌷 أنا أبو شهد، أساعدك تختاري أو تصممي صالونك؟','welcome')}
 function detail(i){const p=traders[T].products[i];const m=document.getElementById('modal');
 document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="padding:20px"><h2>${p.n}</h2><p>${p.d}</p><p>${p.c} · ${p.s} · ${p.style}</p>
 <button onclick="quoteReq('${p.n}')">اطلبي عرض سعر</button>
@@ -444,7 +427,6 @@ document.getElementById('modalBody').innerHTML=`<img src="${p.img}"><div style="
 <button class="ghost" onclick="document.getElementById('modal').classList.remove('open')">اقفلي</button></div>`;m.classList.add('open')}
 function quoteReq(n){openChat();say('طلب عرض السعر لـ«'+n+'» وصل 🌷 المعرض هيتواصل معاكي بالسعر الرسمي. سيبي اسمك ورقمك في قسم إرسال التصميم أو كلمينا واتساب.','success');document.getElementById('modal').classList.remove('open')}
 function customize(n){document.getElementById('modal').classList.remove('open');document.getElementById('studio').scrollIntoView();openChat();say('يلا نخصص «'+n+'» على ذوقك 🎨 غيّري اللون وعدد المقاعد من الاستوديو، أو قوليلي وأنا أعدّل.','welcome')}
-function toggleAdmin(){const a=document.getElementById('admin');a.style.display=a.style.display==='none'?'block':'none';renderRequests();a.scrollIntoView()}
 
 /* ===== Animated avatar (original photo layers; simulated jaw from real audio level) ===== */
 const AV_REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;

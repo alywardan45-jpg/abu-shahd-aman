@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة المنصة — أبو شهد وأمان</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#fff8ec;color:#123b3a}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+  h1{font-size:26px;margin:6px 0 2px} .sub{color:#5a6d6c;margin:0 0 18px}
+  .card{background:#fff;border:2px solid #d9efe9;border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(15,118,110,.08);margin-bottom:18px}
+  label{display:block;font-weight:700;margin:12px 0 5px;font-size:14px}
+  input{width:100%;padding:13px;border:2px solid #cfe6e0;border-radius:14px;font-size:16px;background:#fffdf8}
+  input:focus{outline:2px solid #14b8a6;border-color:#14b8a6}
+  button{padding:11px 18px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;font-size:15px}
+  button.ghost{background:#fff;color:#123b3a;border:2px solid #cfe6e0}
+  .main{width:100%;margin-top:18px;padding:14px;font-size:17px}
+  .msg{min-height:22px;margin-top:12px;font-weight:700;text-align:center}
+  .err{color:#b3261e}.ok{color:#0f766e}.note{color:#5a6d6c;font-size:13px;line-height:1.7}
+  .item{background:#fffdf8;border:2px solid #eef3f1;border-radius:16px;padding:13px;margin:10px 0}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .controls input{flex:1;min-width:160px}
+  select{padding:9px;border-radius:10px;border:2px solid #cfe6e0;font-size:15px}
+  table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #eef3f1;text-align:right}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👑 لوحة إدارة المنصة</h1>
+  <p class="sub">دي صفحتك إنتي بس يا صاحبة المنصة، ومش مربوطة بأي زرار في واجهة العملاء أو أصحاب المعارض.</p>
+
+  <div class="card" id="loginCard">
+    <label>إيميل الإدارة</label>
+    <input id="email" type="email" autocomplete="username" placeholder="الإيميل">
+    <label>كلمة السر</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="كلمة سر الإدارة">
+    <button class="main" onclick="adminLogin()">ادخلي لوحتك 🔐</button>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">🏪 أصحاب المعارض</h2>
+      <div id="tradersBox">بنحمّل…</div>
+      <div class="controls">
+        <input id="newTraderName" placeholder="اسم معرض جديد">
+        <input id="newTraderSlug" placeholder="رابط مختصر بالإنجليزي">
+        <button onclick="addTrader()">إضافة معرض</button>
+      </div>
+      <p class="note">لينك دخول صاحب المعرض اللي تبعتيه له: <b id="traderLink"></b> — ومعاه كود التفعيل، وهو يختار كلمة سره بنفسه أول مرة. كل صاحب معرض بيشوف منصته وطلباته وشغله هو بس.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">📩 كل الطلبات الواردة</h2>
+      <div id="inqBox">بنحمّل…</div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">📸 إدارة أعمال المعرض</h2>
+      <div class="controls">
+        <input id="workTitle" placeholder="عنوان العمل">
+        <input id="workImg" placeholder="رابط الصورة">
+        <input id="workCat" placeholder="التصنيف (كلاسيك)">
+        <button onclick="addWork()">إضافة عمل</button>
+      </div>
+      <p class="note">الأسعار معطّلة تمامًا حاليًا، وتتفعّل فقط بعد اعتماد الدولة والعملة والأسعار الرسمية.</p>
+      <button class="ghost" onclick="adminLogout()">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = /github\.io$/.test(location.hostname) ? 'https://abu-shahd-aman.vercel.app/api' : '/api';
+const STATUS = { new:'جديد 🆕', contacted:'تم التواصل 📞', quoted:'اتعرض السعر 💬', manufacturing:'في التصنيع 🛠️', delivered:'تم التسليم ✅', cancelled:'ملغي ❌' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val = id => document.getElementById(id).value.trim();
+let token = localStorage.getItem('abu-admin-token') || '';
+
+document.getElementById('traderLink').textContent =
+  location.origin + location.pathname.replace(/[^/]*$/, '') + 'trader.html';
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { 'Content-Type':'application/json', ...(token ? { Authorization:'Bearer ' + token } : {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'السيرفر مش متاح دلوقتي، جرّبي تاني');
+  return j;
+}
+function showMsg(t, ok) { const m = document.getElementById('msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+async function adminLogin() {
+  try {
+    const j = await api('/auth/login', { method:'POST', body: JSON.stringify({ email: val('email'), password: val('pass') }) });
+    if (j.user.role !== 'admin') { showMsg('الحساب ده مش حساب إدارة المنصة'); return; }
+    token = j.token;
+    localStorage.setItem('abu-admin-token', token);
+    openPanel();
+  } catch (e) { showMsg(e.message); }
+}
+async function adminLogout() {
+  try { await api('/auth/logout', { method:'POST', body:'{}' }); } catch (e) {}
+  token = ''; localStorage.removeItem('abu-admin-token');
+  document.getElementById('panel').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+}
+async function openPanel() {
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  try {
+    const { traders } = await api('/admin/traders');
+    const { users } = await api('/admin/users');
+    const traderUsers = users.filter(u => u.role === 'trader');
+    document.getElementById('tradersBox').innerHTML =
+      `<table><tr><th>المعرض</th><th>الرابط المختصر</th><th>طلبات</th><th>مستخدمين</th><th>دخول صاحب المعرض</th></tr>` +
+      traders.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.slug)}</td><td>${t.inquiries}</td><td>${t.users}</td>
+        <td><button class="ghost" onclick="traderInvite(${t.id})">${t.has_invite ? 'كود تفعيل جديد 🔑' : 'اعملي كود تفعيل 🔑'}</button></td></tr>`).join('') +
+      `</table><h3>🔐 حسابات أصحاب المعارض</h3>` +
+      (traderUsers.map(u => `<p>🛋️ ${esc(u.name)} (${esc(u.phone || u.email || '')}) — ${u.active === false ? 'موقوف ⛔' : 'شغال ✅'}
+        <button class="ghost" onclick="setTraderActive(${u.id},${u.active === false})">${u.active === false ? 'شغّليه' : 'وقّفيه'}</button></p>`).join('')
+        || '<p class="note">لا يوجد حساب صاحب معرض متفعل بعد.</p>');
+    const { inquiries } = await api('/admin/inquiries');
+    document.getElementById('inqBox').innerHTML = inquiries.length ? inquiries.map(r =>
+      `<div class="item">🛋️ <b>${esc(r.name)}</b> (${esc(r.phone)})${r.trader_name ? ' · ' + esc(r.trader_name) : ''} — ${new Date(r.created_at).toLocaleString('ar-EG')}${r.message ? ' — ' + esc(r.message) : ''}<br>
+       <select onchange="setStatus(${r.id},this.value)">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${r.status===k?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')
+      : '<p class="note">لا توجد طلبات بعد.</p>';
+  } catch (e) {
+    document.getElementById('tradersBox').innerHTML = '<p class="note">' + esc(e.message) + '</p>';
+  }
+}
+async function setStatus(id, status) {
+  try { await api('/admin/inquiries/' + id, { method:'PATCH', body: JSON.stringify({ status }) }); }
+  catch (e) { alert(e.message); }
+}
+async function addWork() {
+  try {
+    await api('/admin/works', { method:'POST', body: JSON.stringify({ title: val('workTitle'), image_url: val('workImg'), category: val('workCat') || 'كلاسيك' }) });
+    alert('اتضاف العمل ✅');
+  } catch (e) { alert(e.message); }
+}
+async function traderInvite(id) {
+  try {
+    const j = await api('/admin/traders/' + id + '/invite', { method:'POST', body:'{}' });
+    prompt('كود تفعيل صاحب المعرض (بيظهر مرة واحدة، صالح 7 أيام). ابعتيه له مع لينك trader.html:', j.invite_code);
+    openPanel();
+  } catch (e) { alert(e.message); }
+}
+async function setTraderActive(id, active) {
+  try { await api('/admin/users/' + id, { method:'PATCH', body: JSON.stringify({ active }) }); openPanel(); }
+  catch (e) { alert(e.message); }
+}
+async function addTrader() {
+  try {
+    await api('/admin/traders', { method:'POST', body: JSON.stringify({ name: val('newTraderName'), slug: val('newTraderSlug') }) });
+    openPanel();
+  } catch (e) { alert(e.message); }
+}
+
+/* Already signed in as admin? Go straight to the panel. */
+if (token) api('/auth/me').then(j => { if (j.user.role === 'admin') openPanel(); }).catch(() => {});
+</script>
+</body>
+</html>

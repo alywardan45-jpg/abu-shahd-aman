@@ -49,7 +49,7 @@
     </div>
 
     <div id="firstBox" class="hidden">
-      <p class="note" style="text-align:right">أهلًا بيك يا أبو شهد 🌷 أول مرة بس: اكتب رقم تليفونك وكود التفعيل اللي وصلّك من إدارة المنصة، واختار كلمة سرك بنفسك.</p>
+      <p class="note" style="text-align:right">أهلًا بيك يا أبو شهد 🌷 أول مرة بس: اكتب رقم تليفونك وكود التفعيل اللي وصلك، واختار كلمة سرك بنفسك.</p>
       <label>رقم التليفون</label>
       <input id="regPhone" type="tel" inputmode="tel" placeholder="+216 58 134 959" autocomplete="username">
       <label>كود التفعيل</label>
@@ -62,7 +62,7 @@
     <button class="ghost" id="googleBtn" disabled>الدخول بإيميل جوجل — هيتفعّل قريب</button>
     <div id="googleDiv" style="display:flex;justify-content:center;margin-top:10px"></div>
     <p class="msg" id="msg"></p>
-    <p class="note">الدخول ده لصاحب المعرض بس. بيانات عملائك محفوظة ومحدش غيرك وإدارة المنصة يقدر يشوفها.</p>
+    <p class="note">الدخول ده لصاحب المعرض بس. بيانات عملائك محفوظة ومش ظاهرة لأي صاحب معرض تاني.</p>
   </div>
 
   <div class="card hidden" id="dashCard">
@@ -138,7 +138,7 @@ async function openDash() {
     const { works } = await api('/admin/works');
     document.getElementById('worksList').innerHTML = works.length ? works.map(w =>
       `<div class="item">🛋️ <b>${esc(w.title)}</b> — ${esc(w.category || '')}</div>`).join('')
-      : '<p class="note">أعمالك المصورة موجودة في معرض المنصة، وأي عمل جديد تضيفه الإدارة هيظهر هنا.</p>';
+      : '<p class="note">أعمالك المصورة موجودة في معرض المنصة، وأي عمل جديد هيتضاف لمعرضك هيظهر هنا.</p>';
   } catch (e) {
     document.getElementById('inqList').innerHTML = '<p class="note">' + esc(e.message) + '</p>';
   }
@@ -161,8 +161,8 @@ api('/auth/config').then(cfg => {
   document.head.appendChild(s);
 }).catch(() => {});
 
-/* Already signed in as trader/admin? Go straight to the dashboard. */
-if (token && me && ['trader','admin'].includes(me.role)) {
+/* Already signed in as this showroom's owner? Go straight to the dashboard. */
+if (token && me && me.role === 'trader') {
   api('/auth/me').then(j => { me = j.user; openDash(); }).catch(() => {});
 }
 </script>
