@@ -1,4 +1,4 @@
-/* Abu Shahd & Aman — real accounts, server designs/inquiries, real admin panel.
+/* Abu Shahd & Aman — real accounts, server designs/inquiries.
    API base: same-origin /api on Vercel/localhost; from GitHub Pages it calls the
    Vercel deployment. Change the vercel URL below if the project name differs. */
 (function () {
@@ -29,7 +29,7 @@
   function renderAccount(msg = '') {
     navBtn.textContent = me ? '👤 ' + me.name : '👤 حسابي';
     if (me) {
-      sec.innerHTML = `<h2>👤 حسابي</h2><p>أهلًا ${esc(me.name)} 🌷 (${esc(me.email)})${me.role !== 'customer' ? ' — ' + (me.role === 'admin' ? 'إدارة المنصة 👑' : 'حساب تاجر 🛋️') : ''}</p>
+      sec.innerHTML = `<h2>👤 حسابي</h2><p>أهلًا ${esc(me.name)} 🌷 (${esc(me.email)})</p>
       <p class="note">تصميماتك وطلباتك محفوظة على حسابك وتقدري تفتحيها من أي جهاز.</p>
       <button class="ghost" onclick="abuLogout()">تسجيل الخروج</button> <span class="note">${esc(msg)}</span>`;
     } else {
@@ -105,71 +105,6 @@
       document.getElementById('myRequests').innerHTML = '<h3>☁️ طلباتي على المنصة</h3>' +
         inquiries.map(r => `<p>🛋️ <b>${esc(r.name)}</b> — ${STATUS[r.status] || esc(r.status)} — ${new Date(r.created_at).toLocaleString('ar-EG')}${r.message ? ' — ' + esc(r.message) : ''}</p>`).join('');
     } catch (e) { /* offline */ }
-  };
-
-  /* ---- real admin / trader panel ---- */
-  window.toggleAdmin = async function () {
-    const a = document.getElementById('admin');
-    const show = a.style.display === 'none';
-    a.style.display = show ? 'block' : 'none';
-    if (!show) return;
-    a.scrollIntoView();
-    if (!me || me.role === 'customer') {
-      a.innerHTML = `<h2>👑 لوحة التحكم</h2><p>اللوحة دي للإدارة والتجار بس. سجّلي الدخول بحساب الإدارة أو التاجر من قسم «حسابي» عشان تشوفي الطلبات وتديري الأعمال.</p>
-      <button onclick="document.getElementById('account').scrollIntoView()">روحي لحسابي 👤</button>`;
-      return;
-    }
-    a.innerHTML = '<h2>👑 لوحة التحكم</h2><p>بنحمّل الطلبات…</p>';
-    try {
-      const { inquiries } = await api('/admin/inquiries');
-      let tradersHtml = '';
-      if (me.role === 'admin') {
-        const { traders } = await api('/admin/traders');
-        const { users: staffUsers } = await api('/admin/users');
-        tradersHtml = `<h3>🏪 التجار (كل تاجر منصته لوحده، وإنتي المتحكمة)</h3><table><tr><th>التاجر</th><th>الرابط المختصر</th><th>طلبات</th><th>مستخدمين</th><th>دخول التاجر</th></tr>` +
-          traders.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.slug)}</td><td>${t.inquiries}</td><td>${t.users}</td>
-            <td><button class="ghost" onclick="abuTraderInvite(${t.id})">${t.has_invite ? 'كود تفعيل جديد 🔑' : 'اعملي كود تفعيل 🔑'}</button></td></tr>`).join('') + `</table>
-          <p class="note">لينك دخول التاجر اللي تبعتيه له: <b>${location.origin}${location.pathname.replace(/[^/]*$/, '')}trader.html</b> — ومعاه كود التفعيل، وهو يختار كلمة سره بنفسه أول مرة.</p>
-          <h3>🔐 حسابات التجار</h3>` +
-          (staffUsers.filter(u => u.role === 'trader').map(u => `<p>🛋️ ${esc(u.name)} (${esc(u.phone || u.email || '')}) — ${u.active === false ? 'موقوف ⛔' : 'شغال ✅'}
-            <button class="ghost" onclick="abuSetTraderActive(${u.id},${u.active === false})">${u.active === false ? 'شغّليه' : 'وقّفيه'}</button></p>`).join('') || '<p class="note">لا يوجد حساب تاجر متفعل بعد.</p>') + `
-          <div class="controls"><input id="newTraderName" placeholder="اسم معرض جديد"><input id="newTraderSlug" placeholder="رابط مختصر بالإنجليزي">
-          <button onclick="abuAddTrader()">إضافة تاجر</button></div>`;
-      }
-      a.innerHTML = `<h2>👑 لوحة التحكم — ${me.role === 'admin' ? 'كل التجار' : 'معرضي'}</h2>
-      ${tradersHtml}
-      <h3>📩 طلبات التصميم الواردة (${inquiries.length})</h3>
-      ${inquiries.length ? inquiries.map(r => `<div class="saveditem"><span>🛋️ <b>${esc(r.name)}</b> (${esc(r.phone)})${r.trader_name ? ' · ' + esc(r.trader_name) : ''} — ${new Date(r.created_at).toLocaleString('ar-EG')}${r.message ? ' — ' + esc(r.message) : ''}<br>
-        <small>${esc(JSON.stringify(r.design || {}))}</small></span>
-        <select onchange="abuSetStatus(${r.id},this.value)">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('')
-        : '<p class="note">لا توجد طلبات بعد.</p>'}
-      <h3>📸 إدارة أعمال المعرض</h3>
-      <div class="controls"><input id="workTitle" placeholder="عنوان العمل"><input id="workImg" placeholder="رابط الصورة" style="flex:1;min-width:180px">
-      <input id="workCat" placeholder="التصنيف (كلاسيك)"><button onclick="abuAddWork()">إضافة عمل</button></div>
-      <p class="note">الأسعار معطّلة تمامًا حاليًا، وتتفعّل فقط بعد اعتماد الدولة والعملة والأسعار الرسمية من الإدارة.</p>`;
-    } catch (e) {
-      a.innerHTML = '<h2>👑 لوحة التحكم</h2><p class="note">مش قادر أوصل للسيرفر دلوقتي: ' + esc(e.message) + '</p>';
-    }
-  };
-  window.abuSetStatus = async (id, status) => { try { await api('/admin/inquiries/' + id, { method: 'PATCH', body: JSON.stringify({ status }) }); } catch (e) { alert(e.message); } };
-  window.abuAddWork = async () => {
-    try { await api('/admin/works', { method: 'POST', body: JSON.stringify({ title: accVal('workTitle'), image_url: accVal('workImg'), category: accVal('workCat') || 'كلاسيك' }) }); alert('اتضاف العمل ✅'); }
-    catch (e) { alert(e.message); }
-  };
-  window.abuTraderInvite = async id => {
-    try {
-      const j = await api('/admin/traders/' + id + '/invite', { method: 'POST', body: '{}' });
-      prompt('كود تفعيل التاجر (بيظهر مرة واحدة، صالح 7 أيام). ابعتيه له مع لينك trader.html:', j.invite_code);
-      toggleAdmin(); toggleAdmin();
-    } catch (e) { alert(e.message); }
-  };
-  window.abuSetTraderActive = async (id, active) => {
-    try { await api('/admin/users/' + id, { method: 'PATCH', body: JSON.stringify({ active }) }); toggleAdmin(); toggleAdmin(); }
-    catch (e) { alert(e.message); }
-  };
-  window.abuAddTrader = async () => {
-    try { await api('/admin/traders', { method: 'POST', body: JSON.stringify({ name: accVal('newTraderName'), slug: accVal('newTraderSlug') }) }); toggleAdmin(); toggleAdmin(); }
-    catch (e) { alert(e.message); }
   };
 
   function refreshServerData() { renderSaved(); renderRequests(); }
